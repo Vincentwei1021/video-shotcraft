@@ -335,10 +335,10 @@ Sponsorship is entirely optional. Stars, feedback, and sharing are just as welco
 
 ## 💬 WeChat community
 
-Join “Vincent 的 AI 交流群 6” to chat about AI applications, coding, and video creation.
+Join “Vincent 的 AI 交流群 7” to chat about AI applications, coding, and video creation.
 
-<a href="assets/wechat-group.png?v=6"><img src="assets/wechat-group.png?v=6" alt="Vincent’s AI WeChat community QR code" width="400"></a>
+<a href="assets/wechat-group.png?v=7"><img src="assets/wechat-group.png?v=7" alt="Vincent’s AI WeChat community QR code" width="400"></a>
 
 Scan with WeChat to join. On a phone, save the image, then open WeChat’s Scan feature and select it from your album.
 
-This QR code is valid before **2026-12-06**, subject to WeChat’s notice. If it has expired, [contact Vincent on X](https://x.com/VincentWei93) for the latest way to join.
+This QR code is valid before **2026-12-09**, subject to WeChat’s notice. If it has expired, [contact Vincent on X](https://x.com/VincentWei93) for the latest way to join.
