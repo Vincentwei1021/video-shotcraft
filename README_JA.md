@@ -311,10 +311,10 @@ BGM と既存テンプレート音声の提供元
 
 ## 💬 WeChat グループ
 
-「Vincent 的 AI 交流群 6」で、AI アプリ、プログラミング、動画制作について交流しましょう。
+「Vincent 的 AI 交流群 7」で、AI アプリ、プログラミング、動画制作について交流しましょう。
 
-<a href="assets/wechat-group.png?v=6"><img src="assets/wechat-group.png?v=6" alt="Vincent の AI WeChat グループ参加用 QR コード" width="400"></a>
+<a href="assets/wechat-group.png?v=7"><img src="assets/wechat-group.png?v=7" alt="Vincent の AI WeChat グループ参加用 QR コード" width="400"></a>
 
 WeChat で QR コードを読み取って参加できます。スマートフォンでは画像を保存し、WeChat のスキャン機能でアルバムから選んでください。
 
-この QR コードは **2026-12-06 より前**まで有効です（WeChat の表示を優先）。期限切れの場合は、[X で Vincent に連絡](https://x.com/VincentWei93)して最新の参加方法を確認してください。
+この QR コードは **2026-12-09 より前**まで有効です（WeChat の表示を優先）。期限切れの場合は、[X で Vincent に連絡](https://x.com/VincentWei93)して最新の参加方法を確認してください。
