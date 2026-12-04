@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { DEMO_CATEGORY_EN, DEMO_TEXT_RU } from "./cards/demoMeta";
+import { DEMO_CATEGORY_EN, DEMO_TEXT_PT, DEMO_TEXT_RU } from "./cards/demoMeta";
 import type { CardDef } from "./cards/types";
 
 /** 工作台界面语言。English 是默认；中文、Русский 可选。
@@ -9,26 +9,28 @@ import type { CardDef } from "./cards/types";
  *  - 界面 chrome（按钮 / 提示 / 弹窗 / 面板标题）：`t(key)` 查 STRINGS 表，键名稳定，两种语言都必须有。
  *  - 内容标签（卡片名 / schema 字段名 / 分类 / 轨道名 / 成片清单里的镜头标签）：卡片和清单里照原文写，
  *    展示时 `tx(text)` 按 LABELS 词典翻译；查不到就原样显示。清单是成片工程自己写的，不强求双语。
- *    demo 卡的英文名 / 英文摘要由 gen-index 直接从画廊数据生成（nameEn / summaryEn），俄文由 workbench/i18n/ru/*.json 生成（DEMO_TEXT_RU）。 */
-export type Locale = "en" | "zh" | "ru";
+ *    demo 卡的英文名 / 英文摘要由 gen-index 直接从画廊数据生成（nameEn / summaryEn），俄文由 workbench/i18n/ru/*.json 生成（DEMO_TEXT_RU），
+ *    葡萄牙文（巴西）由 workbench/i18n/pt/*.json 生成（DEMO_TEXT_PT）。 */
+export type Locale = "en" | "zh" | "ru" | "pt";
 export const LOCALES: { id: Locale; label: string }[] = [
   { id: "en", label: "English" },
   { id: "zh", label: "中文" },
   { id: "ru", label: "Русский" },
+  { id: "pt", label: "Português (Brasil)" },
 ];
 const STORAGE_KEY = "shotcraft-workbench-locale";
 
 const readSaved = (): Locale => {
   try {
     const v = typeof localStorage !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
-    return v === "zh" || v === "ru" ? v : "en";
+    return v === "zh" || v === "ru" || v === "pt" ? v : "en";
   } catch {
     return "en";
   }
 };
 /** 只由工作台 App 调用（useEffect）：Remotion Studio / 渲染 bundle 也会加载本模块，不能在这里改页面 */
 export const applyLocaleToDocument = (l: Locale) => {
-  document.documentElement.lang = l === "zh" ? "zh-CN" : l;
+  document.documentElement.lang = l === "zh" ? "zh-CN" : l === "pt" ? "pt-BR" : l;
   document.title = STRINGS[l]["app.title"];
 };
 
@@ -545,7 +547,163 @@ const RU: Record<StringKey, string> = {
   "demo.name": "Проект без названия",
 };
 
-export const STRINGS: Record<Locale, Record<StringKey, string>> = { en: EN, zh: ZH, ru: RU };
+const PT: Record<StringKey, string> = {
+  "app.title": "ShotCraft Workbench · Editor de motion",
+  "lang.title": "Idioma da interface",
+  "undo": "↩ Desfazer",
+  "undo.title": "Desfazer (⌘Z)",
+  "redo": "↪ Refazer",
+  "redo.title": "Refazer (⇧⌘Z)",
+  "export.film": "Exportar vídeo",
+  "export.title": "Renderiza o projeto atual em MP4 com o Remotion (salvo em workbench/exports/)",
+  "export.running": "Exportando {pct}%",
+  "export.done": "✓ Exportado · Mostrar arquivo",
+  "export.revealTitle": "Mostrar o MP4 exportado no Finder",
+  "export.again": "Exportar de novo",
+  "export.failedRetry": "Falha na exportação · Tentar de novo",
+  "export.startFailed": "Não foi possível iniciar a exportação",
+  "export.alreadyRunning": "Já há uma exportação em andamento",
+  "export.invalidProject": "JSON do projeto ausente ou inválido",
+  "export.syncFailed": "Falha ao sincronizar a mídia (não foi possível resolver public/)",
+  "export.spawnFailed": "Não foi possível iniciar o processo de renderização",
+  "export.notFound": "Tarefa de exportação não encontrada",
+  "export.renderFailed": "Falha na renderização",
+  "exportJson": "Exportar JSON",
+  "import": "Importar JSON",
+  "import.invalid": "Falha ao importar: o arquivo não é um JSON de projeto válido",
+  "reset": "Restaurar demo",
+  "reset.confirm": "Restaurar o projeto demo? O conteúdo atual será substituído (dá para desfazer).",
+  "split.library": "Arraste para redimensionar a biblioteca",
+  "split.inspector": "Arraste para redimensionar o painel de propriedades",
+  "split.timeline": "Arraste para redimensionar a linha do tempo",
+  "tl.split": "✂ Dividir",
+  "tl.split.title": "Dividir o clipe selecionado no cursor (S)",
+  "tl.dup": "⧉ Duplicar",
+  "tl.dup.title": "Duplicar o clipe selecionado (⌘D)",
+  "tl.del": "🗑 Apagar",
+  "tl.del.title": "Apagar o clipe selecionado (⌫)",
+  "tl.addTrack": "＋ Faixa",
+  "tl.addTrack.title": "Adicionar uma faixa (no topo)",
+  "tl.fit": "⤢ Ajustar",
+  "tl.fit.title": "Ajustar o zoom a todo o conteúdo",
+  "tl.zoom": "Zoom",
+  "tl.reorder.title": "Arraste para cima ou para baixo para reordenar as faixas (as de cima cobrem as de baixo)",
+  "tl.showTrack": "Mostrar faixa",
+  "tl.hideTrack": "Ocultar faixa",
+  "tl.deleteTrack": "Apagar faixa",
+  "tl.deleteTrack.confirm": "Apagar a faixa “{name}” e seus {n} clipes?",
+  "insp.title": "Propriedades",
+  "insp.empty1": "Selecione um clipe na linha do tempo",
+  "insp.empty2": "para editar texto, cores,",
+  "insp.empty3": "tempo da animação, velocidade e camada.",
+  "insp.shortcuts1": "Atalhos: Espaço reproduz · S divide",
+  "insp.shortcuts2": "⌫ apaga · ⌘Z desfaz · ⌘D duplica",
+  "insp.contentStyle": "Conteúdo e estilo",
+  "insp.timing": "Tempo e velocidade",
+  "insp.start": "Início",
+  "insp.duration": "Duração",
+  "insp.speed": "Velocidade",
+  "insp.inPoint": "Entrada",
+  "insp.restore": "↺ Duração original",
+  "insp.restore.title": "Restaurar a duração original do motion (escalada pela velocidade atual)",
+  "insp.fpsMismatch": "Este motion foi feito a {src}fps e o projeto roda a {fps}fps: a duração foi convertida e a velocidade ajustada para {ratio}× para manter o ritmo. Se o motion calcula o tempo com useVideoConfig().fps (spring etc.), o tempo ainda sai {inv}× diferente.",
+  "insp.layer": "Camada",
+  "insp.opacity": "Opacidade",
+  "insp.scale": "Escala",
+  "insp.x": "Posição X",
+  "insp.y": "Posição Y",
+  "insp.deleteClip": "Apagar clipe",
+  "lib.tab.media": "Mídia",
+  "lib.tab.cards": "Motion",
+  "lib.tab.sfx": "Som",
+  "lib.tab.themes": "Temas",
+  "lib.cellHint": "Clique para ver, arraste para a linha do tempo",
+  "lib.tunable": " · ajustável",
+  "lib.importFilm": "⇣ Importar filme: {name}",
+  "lib.importFilm.title": "Divide o filme pelo manifesto src/workbench.ts em faixas de cenas / transições / legendas / sobreposições / efeitos / música (dá para desfazer)\n{dir}",
+  "lib.linkedNoManifest": "{dir} vinculado, mas o projeto não tem o manifesto src/workbench.ts, então não dá para dividir e importar (veja references/workbench.md)",
+  "lib.notLinked": "Nenhum projeto de filme vinculado. Em workbench/ rode: node scripts/open.mjs <pasta do projeto>",
+  "lib.filmUnits": "Partes do filme (adicionar outra cópia)",
+  "lib.mediaFiles": "Arquivos de mídia (public/ do projeto)",
+  "lib.video": "Vídeo",
+  "lib.image": "Imagem",
+  "lib.projectAudio": "Áudio do projeto (public/)",
+  "lib.usedIn": "Usado ×{n}",
+  "lib.unused": "Não usado",
+  "lib.bgm": "Opções de trilha (assets/audio/bgm)",
+  "lib.freesound": "Buscar sons no Freesound ↗",
+  "lib.freesoundHint": "Peça ao agente para baixar os sons escolhidos para este filme. Eles aparecem em Áudio do projeto depois de reabrir o workbench.",
+  "lib.foot.themes": "Trocas de tema podem ser desfeitas · salvas com o projeto",
+  "lib.foot.cards": "{n} motions ({m} ajustáveis)",
+  "lib.foot.sfx": " · áudio do projeto {n}",
+  "lib.foot.units": " · partes do filme {n}",
+  "lib.foot.hint": "Clique para ver · arraste para a linha do tempo",
+  "prev.audioCard": "🔊 Motion de áudio",
+  "prev.tag": "Prévia",
+  "prev.dragHint": "Arraste a mídia para a linha do tempo para adicioná-la",
+  "prev.back": "✕ Voltar ao projeto",
+  "prev.toStart": "Ir para o início",
+  "prev.playPause": "Reproduzir / Pausar (Espaço)",
+  "prev.loop": "Repetir",
+  "theme.aria": "Tema do filme",
+  "theme.presets": "Predefinições",
+  "theme.hint": "Escolha um estilo e ajuste as cores.",
+  "theme.none": "Este projeto ainda não tem temas.",
+  "theme.mine": "Meus temas",
+  "theme.delete.aria": "Apagar {name}",
+  "theme.deleted": "“{name}” apagado",
+  "theme.applied": "“{name}” aplicado",
+  "theme.editor": "Trocar cores",
+  "theme.reset": "Restaurar predefinição",
+  "theme.name.aria": "Nome da paleta",
+  "theme.name.placeholder": "Nome da paleta (opcional)",
+  "theme.save": "Salvar paleta",
+  "theme.import": "Importar paleta",
+  "theme.export": "Exportar paleta",
+  "theme.file.aria": "Importar arquivo de paleta",
+  "theme.limit": "50 paletas salvas. Apague as que não usa antes.",
+  "theme.saved": "“{name}” salvo (só neste navegador).",
+  "theme.saveFailed": "Falha ao salvar: o armazenamento do navegador não está disponível. Exporte a paleta como backup.",
+  "theme.exported": "Paleta exportada em JSON.",
+  "theme.tooBig": "O arquivo da paleta deve ter menos de 64 KB.",
+  "theme.imported": "Importada e aplicada. Clique em “Salvar paleta” para incluí-la em Meus temas.",
+  "theme.importFailed": "Falha ao importar.",
+  "theme.customized": "Personalizado · ",
+  "theme.clickHint": "Clique em uma amostra ou digite um HEX · ",
+  "theme.switchResets": "trocar de predefinição restaura a paleta",
+  "theme.note": "Vale para a prévia e a exportação, e dá para desfazer. Cores editadas por clipe têm prioridade.",
+  "theme.paperNote": "O tema papel mantém as capturas de tela originais. Escolha outra predefinição para editar a paleta completa.",
+  "theme.noPalette": "Aparece aqui quando o projeto tiver uma paleta editável.",
+  "theme.pick.aria": "Seletor de cor de {label}",
+  "theme.hex.aria": "Valor hex de {label}",
+  "theme.field.page": "Fundo",
+  "theme.field.surface": "Cartão",
+  "theme.field.text": "Texto",
+  "theme.field.muted": "Texto secundário",
+  "theme.field.accent": "Destaque",
+  "theme.field.field": "Preenchimento claro",
+  "theme.field.border": "Borda",
+  "palette.custom": "Personalizada",
+  "palette.needTheme": "Selecione antes um tema que aceite paletas.",
+  "palette.tooBig": "O arquivo da paleta é grande demais; escolha um JSON de até 64 KB.",
+  "palette.badJson": "O arquivo não é um JSON válido.",
+  "palette.badFormat": "O formato do arquivo da paleta é inválido.",
+  "palette.badVersion": "Escolha um JSON de paleta exportado pelo ShotCraft (versão 1).",
+  "palette.badTheme": "Este projeto não aceita o tema base da paleta.",
+  "palette.noColors": "A paleta não tem o campo de cores.",
+  "palette.badColors": "Todos os campos de cor são obrigatórios e devem usar #RRGGBB.",
+  "track.transitions": "Transições",
+  "track.captions": "Legendas",
+  "track.overlays": "Sobreposições",
+  "track.shots": "Cenas",
+  "track.music": "Música",
+  "track.sfx": "Efeitos",
+  "track.background": "Fundo",
+  "track.new": "Faixa {n}",
+  "demo.name": "Projeto sem título",
+};
+
+export const STRINGS: Record<Locale, Record<StringKey, string>> = { en: EN, zh: ZH, ru: RU, pt: PT };
 
 const fill = (s: string, params?: Record<string, string | number>) =>
   params ? s.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m)) : s;
@@ -806,18 +964,138 @@ const LABELS_ZH_RU: Record<string, string> = {
   "复古牛皮纸": "Винтажный крафт",
   ...DEMO_TEXT_RU,
 };
+// —— 内容标签词典（zh → pt-BR）——
+const LABELS_ZH_PT: Record<string, string> = {
+  "工作台": "Workbench",
+  "成片单元": "Partes do filme",
+  "音频": "Áudio",
+  "素材": "Mídia",
+  "背景": "Fundo",
+  "动效库": "Biblioteca de motion",
+  "转场": "Transições",
+  "字幕": "Legendas",
+  "叠加层": "Sobreposições",
+  "镜头": "Cenas",
+  "音乐": "Música",
+  "音效": "Efeitos",
+  "轨道": "Faixa",
+  "组件": "Componente",
+  "通用文字": "Texto simples",
+  "视频素材": "Clipe de vídeo",
+  "图片素材": "Imagem",
+  "纸底": "Papel",
+  "暖白": "Branco quente",
+  "纯白": "Branco puro",
+  "墨黑": "Preto tinta",
+  "中心提亮": "Brilho central",
+  "字卡": "Cartão de título",
+  "解说字幕条": "Barra de legenda",
+  "暖白闪转场": "Corte com flash branco quente",
+  "衬线大字逐词压印入场，*词* 标琥珀斜体强调，下划线生长；尾 8 帧淡出": "Título grande com serifa entra carimbado palavra por palavra, *palavra* ganha destaque em itálico âmbar, o sublinhado cresce; some em fade nos últimos 8 quadros",
+  "底部通栏等宽解说条，琥珀方点引导；透明底，叠在任何镜头上": "Barra de legenda monoespaçada em toda a largura, na parte inferior, com marcador quadrado âmbar; fundo transparente, fica sobre qualquer cena",
+  "放在硬切点前 5 帧、跨骑两侧各 5 帧；只盖接缝，不当装饰光效": "Coloque 5 quadros antes do corte seco, cobrindo 5 quadros de cada lado; só esconde a emenda, não é um efeito de luz decorativo",
+  "底色": "Cor de preenchimento",
+  "亮斑强度": "Intensidade do brilho",
+  "文字内容": "Texto",
+  "字号": "Tamanho da fonte",
+  "文字颜色": "Cor do texto",
+  "字重": "Peso",
+  "常规 400": "Normal 400",
+  "半粗 600": "Seminegrito 600",
+  "加粗 700": "Negrito 700",
+  "特粗 900": "Preto 900",
+  "字距": "Espaçamento entre letras",
+  "对齐": "Alinhamento",
+  "左对齐": "Esquerda",
+  "居中": "Centro",
+  "右对齐": "Direita",
+  "入场动画": "Entrada",
+  "淡入上浮": "Fade subindo",
+  "砸出": "Impacto",
+  "遮罩揭示": "Revelar com máscara",
+  "打字机": "Máquina de escrever",
+  "纯淡入": "Fade",
+  "无": "Nenhuma",
+  "入场延迟": "Atraso",
+  "动画时长": "Duração da animação",
+  "背景色": "Cor de fundo",
+  "透明背景": "Fundo transparente",
+  "文件（public/ 下）": "Arquivo (em public/)",
+  "适配": "Ajuste",
+  "完整显示": "Conter",
+  "铺满裁切": "Cobrir",
+  "静音": "Mudo",
+  "音量": "Volume",
+  "文案（*词* = 强调）": "Texto (*palavra* = destaque)",
+  "文案（*词* = 琥珀强调）": "Texto (*palavra* = destaque âmbar)",
+  "副标（等宽小字）": "Subtítulo (monoespaçado)",
+  "副标滚动数字": "Dígitos do subtítulo",
+  "墨色": "Tinta",
+  "强调色": "Cor de destaque",
+  "琥珀强调色": "Destaque âmbar",
+  "下划线宽": "Largura do sublinhado",
+  "文案": "Texto",
+  "解说文案": "Texto da legenda",
+  "底距": "Distância da base",
+  "文字色": "Cor do texto",
+  "方点色": "Cor do marcador",
+  "全大写": "Tudo em maiúsculas",
+  "峰值不透明度": "Opacidade máxima",
+  "暖白色": "Branco quente",
+  "字标": "Logotipo",
+  "字标字号": "Tamanho do logotipo",
+  "眉题（打字机）": "Antetítulo (máquina de escrever)",
+  "眉题字号": "Tamanho do antetítulo",
+  "悬浮批注": "Anotação flutuante",
+  "上行": "linha 1",
+  "下行（斜体+高亮）": "linha 2 (itálico + realce)",
+  "批注字号": "Tamanho da anotação",
+  "灰墨（眉题）": "Tinta cinza (antetítulo)",
+  "灰墨": "Tinta cinza",
+  "副标灰墨": "Tinta cinza do subtítulo",
+  "搜索框输入的词": "Termo da busca",
+  "琥珀强调色（光标 / 点击涟漪 / 选中框）": "Destaque âmbar (cursor / ondulação do clique / seleção)",
+  "嵌入接缝色": "Cor da emenda",
+  "右上角标题": "Título no canto superior direito",
+  "右上角副标": "Subtítulo no canto superior direito",
+  "右上角眉题": "Antetítulo no canto superior direito",
+  "计数器字号": "Tamanho do contador",
+  "左栏往期周报（每行：周|日期|标题）": "Semanas anteriores (uma por linha: semana|data|título)",
+  "副标": "Subtítulo",
+  "副标字号": "Tamanho do subtítulo",
+  "S1 墨线开场 → 全景 → 主角卡": "S1 Abertura com traço de tinta → plano geral → cartão principal",
+  "字卡① one place": "Título ① one place",
+  "S3 牌堆 → 发牌 → 搜索筛选": "S3 Pilha de cartas → distribuição → busca e filtro",
+  "S4 详情页宏观特写": "S4 Macro da página de detalhes",
+  "字卡② Paper Radar": "Título ② Paper Radar",
+  "S6 论文雷达堆叠": "S6 Pilha do Paper Radar",
+  "字卡③ weekly report": "Título ③ weekly report",
+  "S8 周报自己写自己": "S8 O relatório semanal se escreve sozinho",
+  "字卡④ same page": "Título ④ same page",
+  "S10 合影组装 → 铅印字标": "S10 Foto de grupo se monta → logotipo em tipografia",
+  "纸质": "Papel",
+  "现代浅色": "Moderno claro",
+  "暗黑": "Meia-noite",
+  "清新鼠尾草": "Sálvia",
+  "珊瑚点缀": "Coral",
+  "柔和鸢尾": "Íris",
+  "深海蓝": "Azul oceano",
+  "黑曜紫": "Roxo obsidiana",
+  "复古牛皮纸": "Kraft vintage",
+  ...DEMO_TEXT_PT,
+};
 const TO_ZH: Record<string, string> = {};
-for (const dict of [LABELS_ZH_RU, LABELS_ZH_EN])
+for (const dict of [LABELS_ZH_PT, LABELS_ZH_RU, LABELS_ZH_EN])
   for (const [zh, other] of Object.entries(dict)) TO_ZH[other] = zh;
-const FROM_ZH: Record<Exclude<Locale, "zh">, Record<string, string>> = { en: LABELS_ZH_EN, ru: LABELS_ZH_RU };
+const FROM_ZH: Record<Exclude<Locale, "zh">, Record<string, string>> = { en: LABELS_ZH_EN, ru: LABELS_ZH_RU, pt: LABELS_ZH_PT };
 /** 任意语言的已知标签 → 目标语言；查不到返回 undefined */
 const lookup = (s: string, to: Locale): string | undefined => {
-  const zh = s in LABELS_ZH_EN || s in LABELS_ZH_RU ? s : TO_ZH[s];
+  const zh = s in LABELS_ZH_EN || s in LABELS_ZH_RU || s in LABELS_ZH_PT ? s : TO_ZH[s];
   if (!zh) return undefined;
   return to === "zh" ? zh : FROM_ZH[to][zh] ?? zh;
 };
 // 带数字的标签：「轨道 3」「音效 2」「Track 3」「Дорожка 3」→ 前缀查词典、数字照抄；闪白转场标签单独一条
-const FLASH: Record<Locale, string> = { zh: "闪白 @$1f", en: "Flash @$1f", ru: "Вспышка @$1f" };
+const FLASH: Record<Locale, string> = { zh: "闪白 @$1f", en: "Flash @$1f", ru: "Вспышка @$1f", pt: "Flash @$1f" };
 const FLASH_RE = /^(?:闪白|Flash|Вспышка) @(\d+)f$/;
 const NUMBERED = /^(.*\S) (\d+)$/;
 
@@ -844,7 +1122,7 @@ export const useTx = () => {
   return tx;
 };
 
-/** 卡片名 / 摘要：demo 卡有画廊生成的英文（nameEn / summaryEn）与俄文（DEMO_TEXT_RU），其余走词典 */
+/** 卡片名 / 摘要：demo 卡有画廊生成的英文（nameEn / summaryEn）、俄文（DEMO_TEXT_RU）与葡萄牙文（DEMO_TEXT_PT），其余走词典 */
 export const cardName = (card: Pick<CardDef, "name" | "nameEn">): string => {
   const l = useLocale.getState().locale;
   if (l === "en" && card.nameEn) return card.nameEn;
@@ -854,6 +1132,7 @@ export const cardSummary = (card: Pick<CardDef, "summary" | "summaryEn">): strin
   const l = useLocale.getState().locale;
   if (l === "en") return card.summaryEn ?? (card.summary ? tx(card.summary) : undefined);
   if (l === "ru") return card.summary ? (DEMO_TEXT_RU[card.summary] ?? card.summaryEn ?? tx(card.summary)) : undefined;
+  if (l === "pt") return card.summary ? (DEMO_TEXT_PT[card.summary] ?? card.summaryEn ?? tx(card.summary)) : undefined;
   return card.summary;
 };
 
@@ -863,6 +1142,7 @@ export const themeLabel = (label: string): string => {
   if (parts.length === 2) {
     const l = useLocale.getState().locale;
     if (l === "ru") return LABELS_ZH_RU[parts[0]] ?? parts[1];
+    if (l === "pt") return LABELS_ZH_PT[parts[0]] ?? parts[1];
     return l === "zh" ? parts[0] : parts[1];
   }
   return tx(label);
