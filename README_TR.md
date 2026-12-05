@@ -291,10 +291,10 @@ Destek tamamen isteğe bağlıdır; yıldız vermek, geri bildirim paylaşmak ve
 
 ## 💬 WeChat topluluğu
 
-Yapay zeka uygulamaları, kodlama ve video üretimi hakkında sohbet etmek için “Vincent 的 AI 交流群 7” grubuna katılın.
+Yapay zeka uygulamaları, kodlama ve video üretimi hakkında sohbet etmek için “Vincent 的 AI 交流群 8” grubuna katılın.
 
-<a href="assets/wechat-group.png?v=7"><img src="assets/wechat-group.png?v=7" alt="Vincent'ın AI WeChat topluluğu QR kodu" width="400"></a>
+<a href="assets/wechat-group.png?v=8"><img src="assets/wechat-group.png?v=8" alt="Vincent'ın AI WeChat topluluğu QR kodu" width="400"></a>
 
 Katılmak için WeChat ile tarayın. Telefonda görseli kaydedip WeChat'in Tara özelliğinde albümünüzden seçebilirsiniz.
 
-Bu QR kod, WeChat bildirimine bağlı olarak **2026-12-09** tarihine kadar geçerlidir. Süresi dolduysa güncel katılım yolu için [X üzerinden Vincent ile iletişime geçin](https://x.com/VincentWei93).
+Bu QR kod, WeChat bildirimine bağlı olarak **2026-12-12** tarihine kadar geçerlidir. Süresi dolduysa güncel katılım yolu için [X üzerinden Vincent ile iletişime geçin](https://x.com/VincentWei93).
