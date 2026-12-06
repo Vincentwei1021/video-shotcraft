@@ -219,22 +219,34 @@ tokens、启动方式和数据风险。根据项目证据和用户已有描述�
    凭卡名和理解新写＝放弃全部调校积累，实测质感差一档。
 2. **PageCam 是一切"真实页面"镜头的地基**：整页纹理 + 关键帧 2.5D 相机 +
    页面空间 overlay，children 按页面 CSS px 定位、与 layout.json 共坐标系。
-3. **静帧验收（最高频动作）**：每镜头在计划里写死 2 个验收帧号，
-   完成即跑 `npx remotion still src/index.ts <Comp> out/qa/<name>.png
-   --frame=<N>`，自己肉眼检查构图/穿帮/文字锐度后才算完成。
-   静帧产物按迭代版本归档 `out/qa/`，用户贴帧反馈时可直接对号。
-4. **每轮修改后整片渲染**：`npx remotion render src/index.ts <Comp>
-   out/promo.mp4`，再用 `ffmpeg -i out/promo.mp4 -vf "select=eq(n,…)"`
-   从成片抽关键帧回看。实际形态是"改哪个镜头就 still 哪几帧，
-   然后整片重渲"，成本可接受且杜绝接缝意外。
+3. **预打包 + 单浏览器静帧验收（最高频动作）**：大纹理/备份文件（`.orig*`）移出
+   `public/`，每镜头在计划里写死 2 个验收帧号，完成即跑单浏览器批量静帧脚本
+   `assets/scripts/render-stills-fast.mjs`（传 `src/index.ts` 会就地编出并复用 `build/`，
+   传 `build` 则直接跳过打包）：通过 `openBrowser('chrome', { chromeMode: 'headless-shell' })`
+   打开 **1 个** Chrome 实例并向 `selectComposition` / `renderStill` 传 **`puppeteerInstance`**
+   （切勿传会被静默忽略的 `browserInstance`，也避免并发拉起多条 `npx remotion still` CLI
+   导致多浏览器抢占 CPU），5 张 1080p 静帧实测约 `~1.8s`（单卡验收也可直接 `npx remotion still
+   build <Comp> out/qa/<name>.png --frame=<N>`）。静帧产物按迭代版本归档 `out/qa/`，
+   用户贴帧反馈时可直接对号。
+4. **每轮修改后整片渲染与单工程多语参数化**：先运行
+   `npx remotion bundle src/index.ts --out-dir=build` 生成打包产物（`template/.gitignore`
+   已忽略 `build/`），再执行 `npx remotion render build <Comp> out/promo.mp4`
+   （如需多语言版本，在**同一工程内**用 `inputProps` 驱动文案字典与本地化素材，通过
+   `--props=props-<lang>.json` 从同一份 `build/` 渲染各语种，不复制第二套工程目录），
+   再用 `ffmpeg -i out/promo.mp4 -vf "select=eq(n,…)"` 从成片抽关键帧回看。
+   实际形态是"改哪个镜头就 still 哪几帧，然后整片重渲"，成本可接受且杜绝接缝意外。
 5. 像素级自检备小工具：裁剪放大看文字锐度（crop）、两帧像素 diff、
    量元素 bbox 对构图。
-6. **确定性渲染铁律**：禁 `Date.now()` / `Math.random()` / 无参 `new Date()`。
-   一切伪随机用固定种子（mulberry32/哈希函数，seed 从 index 派生），
-   保证逐帧可复现、渲染间零抖动。
+6. **确定性与并发字体铁律**：禁 `Date.now()` / `Math.random()` / 无参 `new Date()`。
+   一切伪随机用固定种子（mulberry32/哈希函数，seed 从 index 派生），自托管
+   `FontFace` 子集在组件渲染期同步调用 `useState(() => delayRender('fonts'))` 并显式声明
+   `unicodeRange`，保证 `--concurrency` 多标签页并发截图逐帧可复现、零回退字体闪烁。
 7. 对照 `references/aesthetic-rules.md` 边做边自检（不等阶段 7）：
    落地要弹的缓动 y1 必须 >1、光效裁进圆角、3D 下文字糊先查
-   栅格化路径（CSS `zoom` 布局级放大，而非 transform scale）而不是调 DoF。
+   栅格化路径（CSS `zoom` 布局级放大，而非 transform scale）而不是调 DoF；
+   单张纹理宽高控制在 `<= 4096px`（避开 ANGLE WebGL `8192px` 上限），大面积模糊底图
+   离线预烘焙，不在 `>1.2x` 缩放层上挂运行期 `filter: blur()` / `backdrop-filter` /
+   SVG `<feGaussianBlur>`。
 8. 指代含糊的用户反馈（"第一个标题"）先确认对象再动手；改错立即整
    commit revert 重来，不在错误版本上打补丁——每个改动独立 commit
    以便干净回滚。
