@@ -322,10 +322,10 @@ Video Shotcraft 的搜索与下载 CLI 为独立实现。
 
 ## 💬 微信群
 
-欢迎加入「Vincent 的 AI 交流群 8」，一起交流 AI 应用、编程和视频创作。
+欢迎加入「Vincent 的 AI 交流群 9」，一起交流 AI 应用、编程和视频创作。
 
-<a href="assets/wechat-group.png?v=8"><img src="assets/wechat-group.png?v=8" alt="Vincent 的 AI 交流群 8 微信入群二维码" width="400"></a>
+<a href="assets/wechat-group.png?v=9"><img src="assets/wechat-group.png?v=9" alt="Vincent 的 AI 交流群 9 微信入群二维码" width="400"></a>
 
 用微信扫一扫加入。手机查看时，可保存图片，再在微信「扫一扫」中从相册选择。
 
-此二维码在 **2026-12-12 前**有效，以微信提示为准。若已失效，可[通过 X 联系 Vincent](https://x.com/VincentWei93)获取最新入群方式。
+此二维码在 **2026-12-16 前**有效，以微信提示为准。若已失效，可[通过 X 联系 Vincent](https://x.com/VincentWei93)获取最新入群方式。
