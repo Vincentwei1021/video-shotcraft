@@ -4,6 +4,8 @@ import { Ruler } from "./Ruler";
 import { ClipView } from "./ClipView";
 import { DRAG_MIME, readDragPayload } from "../dnd";
 import { useT, useTx } from "../i18n";
+import { isVisualClip } from "../cards/registry";
+import { activeCutTransition, clipCuts, defaultCutTransitionDuration } from "../cutTransitions";
 
 const HEADER_W = 140;
 
@@ -34,6 +36,7 @@ export const Timeline: React.FC = () => {
   const duplicateClip = useStore((s) => s.duplicateClip);
   const removeClip = useStore((s) => s.removeClip);
   const addClip = useStore((s) => s.addClip);
+  const setCutTransition = useStore((s) => s.setCutTransition);
 
   const duration = projectDuration(project);
   const contentW = Math.ceil(duration * ppf) + 240;
@@ -247,6 +250,28 @@ export const Timeline: React.FC = () => {
                 {track.clips.map((clip) => (
                   <ClipView key={clip.id} clip={clip} trackId={track.id} trackIdAt={trackIdAt} />
                 ))}
+                {!track.hidden && clipCuts(track, isVisualClip).map((cut) => {
+                  const active = !!activeCutTransition(cut);
+                  const label = t(active ? "cut.edit" : "cut.add", { frame: cut.frame });
+                  return (
+                    <button
+                      key={cut.to.id}
+                      className={`cut-marker${active ? " active" : ""}`}
+                      style={{ left: cut.frame * ppf }}
+                      aria-label={label}
+                      title={label}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => {
+                        select(cut.to.id);
+                        if (!active) setCutTransition(cut.to.id, {
+                          kind: "fade-black", duration: defaultCutTransitionDuration(project.fps),
+                        });
+                      }}
+                    >
+                      {active ? "◆" : "＋"}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ))}

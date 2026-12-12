@@ -222,6 +222,8 @@ tokens、启动方式和数据风险。根据项目证据和用户已有描述�
 3. **静帧验收（最高频动作）**：每镜头在计划里写死 2 个验收帧号，
    完成即跑 `npx remotion still src/index.ts <Comp> out/qa/<name>.png
    --frame=<N>`，自己肉眼检查构图/穿帮/文字锐度后才算完成。
+   含说明字、角标、图例或关键线条的镜头，按 [审美规则 Q11](aesthetic-rules.md)
+   测量成片的实际字高与线宽，再等比缩到 480px 宽复查；交付横、竖两版时分别验收。
    静帧产物按迭代版本归档 `out/qa/`，用户贴帧反馈时可直接对号。
 4. **每轮修改后整片渲染**：`npx remotion render src/index.ts <Comp>
    out/promo.mp4`，再用 `ffmpeg -i out/promo.mp4 -vf "select=eq(n,…)"`
