@@ -1,7 +1,10 @@
 import React, { useRef } from "react";
 import type { PropField } from "../cards/types";
 import { cardFps, inOffsetFps, sourceLength } from "../cards/types";
-import { CARDS } from "../cards/registry";
+import { CARDS, isVisualClip } from "../cards/registry";
+import { activeCutTransition, clipCuts, cutTransitionWindow, defaultCutTransitionDuration, MIN_CUT_TRANSITION_FRAMES } from "../cutTransitions";
+import { CUT_TRANSITION_KINDS } from "../types";
+import type { CutTransitionKind } from "../types";
 import { findClip, useStore } from "../store";
 import { MANIFEST } from '../cards/projectCards';
 import { themedProps } from '../theme';
@@ -127,6 +130,7 @@ export const Inspector: React.FC = () => {
   const updateClip = useStore((s) => s.updateClip);
   const updateClipProps = useStore((s) => s.updateClipProps);
   const removeClip = useStore((s) => s.removeClip);
+  const setCutTransition = useStore((s) => s.setCutTransition);
   const commit = useStore((s) => s.commit);
 
   const hit = selectedClipId ? findClip(project, selectedClipId) : null;
@@ -156,6 +160,9 @@ export const Inspector: React.FC = () => {
   const { track, clip } = hit;
   const card = CARDS[clip.cardId];
   const fps = project.fps;
+  const cut = clipCuts(track, isVisualClip).find((candidate) => candidate.to.id === clip.id);
+  const transition = cut && activeCutTransition(cut);
+  const effectiveDuration = cut && transition ? cutTransitionWindow(cut, transition.duration).duration : 0;
   // 卡片编排帧率 ≠ 工程帧率（只有逐帧编排的卡需要提示；媒体卡按墙钟走无此问题）
   const srcFps = card ? cardFps(card) : fps;
   const fpsMismatch = !!card && card.timing !== "realtime" && srcFps !== fps;
@@ -178,6 +185,51 @@ export const Inspector: React.FC = () => {
       </div>
 
       <div className="inspector-scroll">
+        {cut && (
+          <section>
+            <div className="sec-title">{t("cut.title")}</div>
+            <Row label={t("cut.effect")}>
+              <select
+                value={transition?.kind ?? ""}
+                onChange={(e) => {
+                  const kind = e.target.value as CutTransitionKind | "";
+                  setCutTransition(clip.id, kind ? {
+                    kind, duration: transition?.duration ?? defaultCutTransitionDuration(fps),
+                  } : null);
+                }}
+              >
+                <option value="">{t("cut.none")}</option>
+                {CUT_TRANSITION_KINDS.map((kind) => <option key={kind} value={kind}>{t(`cut.${kind}`)}</option>)}
+              </select>
+            </Row>
+            {transition && (
+              <>
+                <Row label={t("cut.duration")}>
+                  <input
+                    key={`${clip.id}:${transition.duration}`}
+                    type="number"
+                    min={MIN_CUT_TRANSITION_FRAMES}
+                    step={1}
+                    defaultValue={transition.duration}
+                    onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                    onBlur={(e) => {
+                      const frames = Math.round(e.currentTarget.valueAsNumber);
+                      if (!Number.isFinite(frames) || frames < MIN_CUT_TRANSITION_FRAMES) {
+                        e.currentTarget.value = String(transition.duration);
+                        return;
+                      }
+                      e.currentTarget.value = String(frames);
+                      setCutTransition(clip.id, { kind: transition.kind, duration: frames });
+                    }}
+                  />
+                </Row>
+                {effectiveDuration < transition.duration && (
+                  <div className="dim">{t("cut.limited", { n: effectiveDuration })}</div>
+                )}
+              </>
+            )}
+          </section>
+        )}
         {card && card.schema.length > 0 && (
           <section>
             <div className="sec-title">{t("insp.contentStyle")}</div>

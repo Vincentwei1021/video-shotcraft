@@ -1,4 +1,5 @@
 import type { CardDef } from "./types";
+import type { ClipData } from "../types";
 import { textBasicCard } from "./text-basic";
 import { titleCardCard } from "./inkpress/title-card";
 import { captionStripCard } from "./inkpress/caption-strip";
@@ -33,3 +34,8 @@ const ALL: CardDef[] = [
 const registry = buildCardRegistry(ALL, LEGACY_CARDS);
 export const CARD_LIST: CardDef[] = registry.cardList;
 export const CARDS: Record<string, CardDef> = registry.cards;
+
+export const isVisualClip = (clip: ClipData) => {
+  const card = CARDS[clip.cardId];
+  return !!card && card.kind !== "audio";
+};

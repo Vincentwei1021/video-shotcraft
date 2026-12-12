@@ -1,7 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Freeze, Sequence, useCurrentFrame } from "remotion";
-import type { ProjectData } from "../types";
-import { CARDS } from "../cards/registry";
+import type { CutTransitionKind, ProjectData } from "../types";
+import { CARDS, isVisualClip } from "../cards/registry";
+import { activeCutTransition, clipCuts, cutTransitionPaint, cutTransitionWindow } from "../cutTransitions";
 import { MANIFEST } from '../cards/projectCards';
 import { themedProps, themedBackground } from '../theme';
 
@@ -18,15 +19,18 @@ const TimeRemap: React.FC<{
   return <Freeze frame={Math.max(0, inOffset + frame * speed)}>{children}</Freeze>;
 };
 
+const CutOverlay: React.FC<{ kind: CutTransitionKind; before: number; after: number }> = (props) => {
+  const frame = useCurrentFrame();
+  return <AbsoluteFill style={cutTransitionPaint(props.kind, frame, props.before, props.after)} />;
+};
+
 export const MainComposition: React.FC<{ project: ProjectData }> = ({ project }) => {
   // UI 中 tracks[0] 是最上层轨 → 最后渲染（覆盖在上）
-  const ordered = [...project.tracks].reverse();
+  const ordered = [...project.tracks].reverse().filter((track) => !track.hidden);
   return (
     <AbsoluteFill style={{ background: themedBackground(project, MANIFEST) ?? "#0e0e10" }}>
-      {ordered.map(
-        (track) =>
-          !track.hidden &&
-          track.clips.map((clip) => {
+      {ordered.flatMap((track) => {
+        const clips = track.clips.map((clip) => {
             const card = CARDS[clip.cardId];
             if (!card) return null;
             const Comp = card.component;
@@ -63,8 +67,21 @@ export const MainComposition: React.FC<{ project: ProjectData }> = ({ project })
                 </AbsoluteFill>
               </Sequence>
             );
-          }),
-      )}
+        });
+        if (!track.clips.some((clip) => clip.transitionIn)) return clips;
+        // The cover is painted over this track only; captions or other higher tracks stay in front.
+        const transitions = clipCuts(track, isVisualClip).flatMap((cut) => {
+          const transition = activeCutTransition(cut);
+          if (!transition) return [];
+          const { start, duration, before, after } = cutTransitionWindow(cut, transition.duration);
+          return [
+            <Sequence key={`cut:${cut.to.id}`} from={start} durationInFrames={duration}>
+              <CutOverlay kind={transition.kind} before={before} after={after} />
+            </Sequence>,
+          ];
+        });
+        return [...clips, ...transitions];
+      })}
     </AbsoluteFill>
   );
 };
