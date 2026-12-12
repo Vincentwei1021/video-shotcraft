@@ -62,18 +62,41 @@ export function cutTransitionWindow(cut: ClipCut, duration: number) {
   return { start: cut.frame - before, before, after, duration: before + after };
 }
 
-/** 首尾保持原画，切点两边完全覆盖，让底下两个实播片段无缝换画。 */
-export function cutTransitionCoverage(frame: number, before: number, after: number) {
-  if (frame < 0 || frame >= before + after) return 0;
-  return frame < before ? frame / (before - 1) : (before + after - 1 - frame) / (after - 1);
+export interface ClipCutPhase {
+  kind: CutTransitionKind;
+  /** 相对片段起点的时间轴帧，与卡片的裁入和变速无关。 */
+  start: number;
+  duration: number;
+  entering: boolean;
 }
 
-export function cutTransitionPaint(kind: CutTransitionKind, frame: number, before: number, after: number) {
-  const coverage = cutTransitionCoverage(frame, before, after);
-  if (kind !== "wipe-black") return { background: kind === "fade-white" ? "#fff" : "#000", opacity: coverage };
-  const uncovered = (1 - coverage) * 100;
-  return {
-    background: "#000",
-    clipPath: frame < before ? `inset(0 ${uncovered}% 0 0)` : `inset(0 0 0 ${uncovered}%)`,
+export function cutPhases(track: TrackData, isVisual: IsVisual) {
+  const byClip = new Map<string, ClipCutPhase[]>();
+  const add = (id: string, phase: ClipCutPhase) => {
+    const list = byClip.get(id) ?? [];
+    list.push(phase);
+    byClip.set(id, list);
   };
+  if (!track.clips.some((clip) => clip.transitionIn)) return byClip;
+  for (const cut of clipCuts(track, isVisual)) {
+    const transition = activeCutTransition(cut);
+    if (!transition) continue;
+    const { start, before, after } = cutTransitionWindow(cut, transition.duration);
+    add(cut.from.id, { kind: transition.kind, start: start - cut.from.start, duration: before, entering: false });
+    add(cut.to.id, { kind: transition.kind, start: 0, duration: after, entering: true });
+  }
+  return byClip;
+}
+
+/** Transform RGB only: painted pixels fade/wipe while fully transparent pixels stay transparent. */
+export function cutPaintAtFrame(phases: readonly ClipCutPhase[], frame: number) {
+  const phase = phases.find((p) => frame >= p.start && frame < p.start + p.duration);
+  if (!phase) return null;
+  const progress = (frame - phase.start) / (phase.duration - 1);
+  const coverage = phase.entering ? 1 - progress : progress;
+  if (coverage <= 0) return null;
+  const brightness = `brightness(${1 - coverage})`;
+  if (phase.kind === "fade-white") return { filter: `invert(1) ${brightness} invert(1)` };
+  if (phase.kind === "fade-black" || coverage >= 1) return { filter: brightness };
+  return { wipe: { edge: phase.entering ? 1 - coverage : coverage, entering: phase.entering } };
 }

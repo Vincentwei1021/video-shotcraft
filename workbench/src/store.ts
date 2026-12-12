@@ -103,7 +103,11 @@ interface WorkbenchState {
   ) => void;
   updateClip: (clipId: string, patch: Partial<ClipData>) => void;
   updateClipProps: (clipId: string, propPatch: Record<string, unknown>) => void;
-  setCutTransition: (toClipId: string, settings: Omit<CutTransition, "fromClipId"> | null) => void;
+  setCutTransition: (
+    toClipId: string,
+    settings: Omit<CutTransition, "fromClipId"> | null,
+    options?: { recordUndo?: boolean },
+  ) => void;
   removeClip: (clipId: string) => void;
   splitClip: (clipId: string, atFrame: number) => void;
   duplicateClip: (clipId: string) => void;
@@ -270,7 +274,7 @@ export const useStore = create<WorkbenchState>((set, get) => ({
       }),
     })),
 
-  setCutTransition: (toClipId, settings) => {
+  setCutTransition: (toClipId, settings, { recordUndo = true } = {}) => {
     const { project } = get();
     const hit = findClip(project, toClipId);
     if (!hit) return;
@@ -286,7 +290,7 @@ export const useStore = create<WorkbenchState>((set, get) => ({
     } else if (!hit.clip.transitionIn) {
       return;
     }
-    get().commit();
+    if (recordUndo) get().commit();
     set({
       project: mutateProject(project, (d) => {
         const { clip } = findClip(d, toClipId)!;

@@ -10,7 +10,7 @@ const transpile = (code) => ts.transpileModule(code, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
 require.extensions[".ts"] = (mod, filename) => mod._compile(transpile(fs.readFileSync(filename, "utf8")), filename);
-const { activeCutTransition, clipCuts, cutTransitionPaint, cutTransitionWindow } = require("../src/cutTransitions.ts");
+const { activeCutTransition, clipCuts, cutPaintAtFrame, cutPhases, cutTransitionWindow } = require("../src/cutTransitions.ts");
 const { projectEndFrame } = require("../src/types.ts");
 
 const clip = (id, start, duration, extra = {}) => ({
@@ -42,14 +42,27 @@ test("windows use only available frames and cannot collide on the same short cli
   assert.deepEqual(cutTransitionWindow(bounded, 18), { start: 27, before: 3, after: 3, duration: 6 });
 });
 
-test("the dip and wipe fully cover the cut and leave the first and last frames alone", () => {
-  const paint = (kind, frame) => cutTransitionPaint(kind, frame, 3, 3);
-  assert.deepEqual(Array.from({ length: 6 }, (_, f) => paint("fade-black", f).opacity), [0, 0.5, 1, 1, 0.5, 0]);
-  assert.deepEqual(paint("fade-white", 3), { background: "#fff", opacity: 1 });
-  assert.deepEqual(Array.from({ length: 6 }, (_, f) => paint("wipe-black", f).clipPath), [
-    "inset(0 100% 0 0)", "inset(0 50% 0 0)", "inset(0 0% 0 0)",
-    "inset(0 0 0 0%)", "inset(0 0 0 50%)", "inset(0 0 0 100%)",
+test("each cut yields two clip-local phases, preserving the first and last frames", () => {
+  const a = clip("a", 0, 20, { inOffset: 5, speed: 2 });
+  const b = clip("b", 20, 20, { transitionIn: { fromClipId: "a", kind: "fade-black", duration: 6 } });
+  const phases = cutPhases(track([a, b]), isVisualClip);
+  assert.deepEqual(phases.get("a"), [{ kind: "fade-black", start: 17, duration: 3, entering: false }]);
+  assert.deepEqual(phases.get("b"), [{ kind: "fade-black", start: 0, duration: 3, entering: true }]);
+  assert.deepEqual([16, 17, 18, 19].map(f => cutPaintAtFrame(phases.get("a"), f)?.filter), [
+    undefined, undefined, "brightness(0.5)", "brightness(0)",
   ]);
+  assert.deepEqual([0, 1, 2, 3].map(f => cutPaintAtFrame(phases.get("b"), f)?.filter), [
+    "brightness(0)", "brightness(0.5)", undefined, undefined,
+  ]);
+});
+
+test("white and wipe affect only the pixels of the participating clips", () => {
+  const paint = (kind, frame, entering = false) => cutPaintAtFrame([{ kind, start: 0, duration: 3, entering }], frame);
+  assert.deepEqual(paint("fade-white", 2), { filter: "invert(1) brightness(0) invert(1)" });
+  assert.deepEqual(paint("wipe-black", 1), { wipe: { edge: 0.5, entering: false } });
+  assert.deepEqual(paint("wipe-black", 1, true), { wipe: { edge: 0.5, entering: true } });
+  assert.deepEqual(paint("wipe-black", 2), { filter: "brightness(0)" });
+  assert.equal(paint("wipe-black", 2, true), null);
 });
 
 test("old or invalid saved records are ignored and a valid record round-trips by clip IDs", () => {
@@ -106,6 +119,21 @@ test("setting and removing a seam is undoable without changing timing, playback,
   assert.equal(lookup("b").transitionIn, undefined);
   state().redo();
   assert.equal(lookup("b").transitionIn.kind, fade.kind);
+});
+
+test("live duration changes survive selection and can share a single undo step", () => {
+  const { state, lookup } = storeFor([clip("a", 0, 30), clip("b", 30, 30)]);
+  state().setCutTransition("b", fade);
+  state().select("b");
+  state().setCutTransition("b", { ...fade, duration: 8 });
+  state().setCutTransition("b", { ...fade, duration: 28 }, { recordUndo: false });
+  state().select("a");
+  assert.equal(lookup("b").transitionIn.duration, 28);
+  assert.equal(state().past.length, 2); // add + single edit session
+  state().undo();
+  assert.equal(lookup("b").transitionIn.duration, 12);
+  state().redo();
+  assert.equal(lookup("b").transitionIn.duration, 28);
 });
 
 test("moving, splitting, duplicating and deleting leave transitions on the intended cut", () => {

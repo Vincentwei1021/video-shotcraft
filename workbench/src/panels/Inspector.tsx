@@ -122,6 +122,31 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
   </label>
 );
 
+const CutDurationInput: React.FC<{
+  duration: number;
+  onEdit: (frames: number, recordUndo: boolean) => void;
+}> = ({ duration, onEdit }) => {
+  const firstEdit = useRef(true);
+  return (
+    <input
+      type="number"
+      min={MIN_CUT_TRANSITION_FRAMES}
+      step={1}
+      defaultValue={duration}
+      onFocus={() => { firstEdit.current = true; }}
+      onChange={(e) => {
+        const frames = Math.round(e.currentTarget.valueAsNumber);
+        if (!Number.isFinite(frames) || frames < MIN_CUT_TRANSITION_FRAMES || frames === duration) return;
+        // Timeline selection on pointerdown can unmount this input before blur fires.
+        onEdit(frames, firstEdit.current);
+        firstEdit.current = false;
+      }}
+      onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+      onBlur={(e) => { e.currentTarget.value = String(duration); }}
+    />
+  );
+};
+
 export const Inspector: React.FC = () => {
   const t = useT();
   const tx = useTx();
@@ -205,22 +230,11 @@ export const Inspector: React.FC = () => {
             {transition && (
               <>
                 <Row label={t("cut.duration")}>
-                  <input
-                    key={`${clip.id}:${transition.duration}`}
-                    type="number"
-                    min={MIN_CUT_TRANSITION_FRAMES}
-                    step={1}
-                    defaultValue={transition.duration}
-                    onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                    onBlur={(e) => {
-                      const frames = Math.round(e.currentTarget.valueAsNumber);
-                      if (!Number.isFinite(frames) || frames < MIN_CUT_TRANSITION_FRAMES) {
-                        e.currentTarget.value = String(transition.duration);
-                        return;
-                      }
-                      e.currentTarget.value = String(frames);
-                      setCutTransition(clip.id, { kind: transition.kind, duration: frames });
-                    }}
+                  <CutDurationInput
+                    key={clip.id}
+                    duration={transition.duration}
+                    onEdit={(frames, recordUndo) => setCutTransition(clip.id,
+                      { kind: transition.kind, duration: frames }, { recordUndo })}
                   />
                 </Row>
                 {effectiveDuration < transition.duration && (
