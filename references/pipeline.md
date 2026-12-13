@@ -226,8 +226,10 @@ tokens、启动方式和数据风险。根据项目证据和用户已有描述�
    打开 **1 个** Chrome 实例并向 `selectComposition` / `renderStill` 传 **`puppeteerInstance`**
    （切勿传会被静默忽略的 `browserInstance`，也避免并发拉起多条 `npx remotion still` CLI
    导致多浏览器抢占 CPU），5 张 1080p 静帧实测约 `~1.8s`（单卡验收也可直接 `npx remotion still
-   build <Comp> out/qa/<name>.png --frame=<N>`）。静帧产物按迭代版本归档 `out/qa/`，
-   用户贴帧反馈时可直接对号。
+   build <Comp> out/qa/<name>.png --frame=<N>`）。自己肉眼检查构图/穿帮/文字锐度后才算完成。
+   含说明字、角标、图例或关键线条的镜头，按 [审美规则 Q11](aesthetic-rules.md)
+   测量成片的实际字高与线宽，再等比缩到 480px 宽复查；交付横、竖两版时分别验收。
+   静帧产物按迭代版本归档 `out/qa/`，用户贴帧反馈时可直接对号。
 4. **每轮修改后整片渲染与单工程多语参数化**：先运行
    `npx remotion bundle src/index.ts --out-dir=build` 生成打包产物（`template/.gitignore`
    已忽略 `build/`），再执行 `npx remotion render build <Comp> out/promo.mp4`

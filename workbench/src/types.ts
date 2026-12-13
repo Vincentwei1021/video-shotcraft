@@ -1,5 +1,15 @@
 /** 工程数据模型：Project → Track → Clip。所有时间量以时间轴帧为单位（默认 30fps）。 */
 
+export const CUT_TRANSITION_KINDS = ["fade-black", "fade-white", "wipe-black"] as const;
+export type CutTransitionKind = (typeof CUT_TRANSITION_KINDS)[number];
+
+export interface CutTransition {
+  fromClipId: string;
+  kind: CutTransitionKind;
+  /** 接缝两侧合计的期望帧数；短片段会限制实际生效长度。 */
+  duration: number;
+}
+
 export interface ClipData {
   id: string;
   cardId: string;
@@ -22,6 +32,8 @@ export interface ClipData {
   props: Record<string, unknown>;
   /** 时间轨上显示的自定义标签（缺省显示卡片名）——导入成片时的镜头/音效用它标注 */
   label?: string;
+  /** 只在与指定上一个视觉片段同轨相接时生效。旧工程没有此字段。 */
+  transitionIn?: CutTransition;
 }
 
 export interface TrackData {
