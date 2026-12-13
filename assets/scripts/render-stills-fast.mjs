@@ -5,7 +5,7 @@
 //   node render-stills-fast.mjs <entryOrBuildDir> <compositionId> <outDir> [options] <frame>:<file.png> [...]
 //
 // 选项：
-//   --bundle-dir=<dir>         传入源码入口（如 src/index.ts）时输出并复用的 bundle 目录，默认 build
+//   --bundle-dir=<dir>         传入源码入口时全量刷新到此目录，默认 build；只能替换空目录或 Remotion bundle
 //   --props=<pathOrJson>       JSON 文件路径或内联 JSON 字符串，作为 inputProps（跨平台推荐写 .json 文件）
 //   --browser-executable=<p>   指定 Chrome / chrome-headless-shell 可执行文件路径（也可设 REMOTION_BROWSER_EXECUTABLE）
 //
@@ -13,6 +13,7 @@
 //   node render-stills-fast.mjs src/index.ts AiflPromo out/qa 30:hook.png 120:cta.png
 //   node render-stills-fast.mjs build AiflPromo out/qa --props=props-en.json 30:hook-en.png 120:cta-en.png
 
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -149,9 +150,86 @@ export function resolveInputProps(propsArg, cwd = process.cwd(), { existsSync = 
   return parsed;
 }
 
+function isBundle(dir) {
+  const index = path.join(dir, 'index.html');
+  return fs.lstatSync(index, { throwIfNoEntry: false })?.isFile() &&
+    fs.lstatSync(path.join(dir, 'bundle.js'), { throwIfNoEntry: false })?.isFile() &&
+    fs.readFileSync(index, 'utf8').includes('window.remotion_staticBase');
+}
+
+function assertReplaceableBundle(dir) {
+  const stat = fs.lstatSync(dir, { throwIfNoEntry: false });
+  if (!stat) return false;
+  if (!stat.isDirectory() || (fs.readdirSync(dir).length > 0 && !isBundle(dir))) {
+    throw new Error(`Refusing to replace a non-bundle path: ${dir}. Choose an empty --bundle-dir.`);
+  }
+  return true;
+}
+
+const isWithin = (dir, file) => {
+  const rel = path.relative(dir, file);
+  return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith(`..${path.sep}`);
+};
+
+/**
+ * Stage on the same filesystem so a failed bundle leaves the previous build
+ * untouched and a successful one never inherits its files.
+ */
+export async function refreshBundle(outDir, build) {
+  assertReplaceableBundle(outDir);
+  const parent = path.dirname(outDir);
+  fs.mkdirSync(parent, { recursive: true });
+  const staging = fs.mkdtempSync(path.join(parent, '.remotion-bundle-'));
+  const next = path.join(staging, 'next');
+  const previous = path.join(staging, 'previous');
+  let keepBackup = false;
+  try {
+    await build(next);
+    if (!isBundle(next)) throw new Error('Remotion did not produce a complete bundle.');
+    const hadPrevious = assertReplaceableBundle(outDir);
+    if (hadPrevious) fs.renameSync(outDir, previous);
+    try {
+      fs.renameSync(next, outDir);
+    } catch (error) {
+      if (hadPrevious) {
+        try {
+          fs.renameSync(previous, outDir);
+        } catch {
+          keepBackup = true;
+          throw new Error(`Could not publish the bundle. The previous build is saved at ${previous}.`, { cause: error });
+        }
+      }
+      throw error;
+    }
+    return outDir;
+  } finally {
+    if (!keepBackup) fs.rmSync(staging, { recursive: true, force: true });
+  }
+}
+
+function runBundleCli(projectRequire, entry, destination) {
+  // The CLI reads remotion.config.ts (custom public dir, webpack overrides,
+  // etc.); a plain API call to bundle() would ignore it.
+  const manifest = projectRequire.resolve('@remotion/cli/package.json');
+  const cli = path.resolve(path.dirname(manifest), projectRequire(manifest).bin.remotion);
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [cli, 'bundle', entry, `--out-dir=${destination}`], {
+      stdio: ['ignore', 'pipe', 'pipe'], // Never prompt to edit .gitignore.
+    });
+    child.stdout.pipe(process.stdout, { end: false });
+    child.stderr.pipe(process.stderr, { end: false });
+    child.once('error', reject);
+    child.once('close', (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error(`Remotion bundle failed (${signal ?? `exit ${code}`}).`));
+    });
+  });
+}
+
 async function runCli(argv) {
   const { entryOrBuildDir, compId, outDir, bundleDir, propsArg, browserExecutableArg, jobs } = parseCliArgs(argv);
   const cwd = process.cwd();
+  const resolvedOutDir = path.resolve(cwd, outDir);
   const inputProps = resolveInputProps(propsArg, cwd);
 
   // Resolve Remotion packages from the target Remotion project CWD so the script works anywhere.
@@ -165,14 +243,15 @@ async function runCli(argv) {
 
   let serveUrl = sourcePath;
   if (fs.statSync(sourcePath).isFile()) {
-    const { bundle } = projectRequire('@remotion/bundler');
     const outBundle = path.resolve(cwd, bundleDir);
+    if (isWithin(outBundle, sourcePath) || isWithin(outBundle, resolvedOutDir)) {
+      throw new Error('The source entry and still output directory must be outside --bundle-dir.');
+    }
     const tb = Date.now();
-    serveUrl = await bundle({ entryPoint: sourcePath, outDir: outBundle });
+    serveUrl = await refreshBundle(outBundle, (next) => runBundleCli(projectRequire, sourcePath, next));
     console.log(`Bundled ${entryOrBuildDir} -> ${bundleDir} in ${Date.now() - tb}ms`);
   }
 
-  const resolvedOutDir = path.resolve(cwd, outDir);
   fs.mkdirSync(resolvedOutDir, { recursive: true });
 
   const t0 = Date.now();

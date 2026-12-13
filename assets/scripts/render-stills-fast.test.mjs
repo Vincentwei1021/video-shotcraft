@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   detectSharedHeadlessShell,
   parseCliArgs,
   parseFrameJob,
+  refreshBundle,
   resolveBrowserExecutable,
   resolveInputProps,
 } from './render-stills-fast.mjs';
@@ -104,5 +105,82 @@ describe('render-stills-fast CLI helpers', () => {
         existsSync: () => false,
       }),
     ).toBeUndefined();
+  });
+});
+
+describe('source-mode bundle refresh', () => {
+  let root;
+  let dest;
+
+  const mockBundle = (dir, asset) => {
+    fs.mkdirSync(path.join(dir, 'public'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), '<script>window.remotion_staticBase = "/public";</script>');
+    fs.writeFileSync(path.join(dir, 'bundle.js'), '// mock build');
+    fs.writeFileSync(path.join(dir, 'public', asset), asset);
+  };
+
+  beforeEach(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'vs-bundle-'));
+    dest = path.join(root, 'build');
+  });
+
+  afterEach(() => {
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it('publishes a fresh bundle without carrying over deleted public assets', async () => {
+    await expect(refreshBundle(dest, (next) => mockBundle(next, 'deleted.png'))).resolves.toBe(dest);
+    await expect(refreshBundle(dest, (next) => {
+      expect(next).not.toBe(dest);
+      expect(fs.existsSync(path.join(next, 'public', 'deleted.png'))).toBe(false);
+      mockBundle(next, 'current.png');
+    })).resolves.toBe(dest);
+    expect(fs.readdirSync(path.join(dest, 'public'))).toEqual(['current.png']);
+    expect(fs.readdirSync(root)).toEqual(['build']);
+  });
+
+  it('leaves the previous build intact if bundling throws', async () => {
+    mockBundle(dest, 'old.png');
+    await expect(refreshBundle(dest, (next) => {
+      mockBundle(next, 'new.png');
+      throw new Error('bundle failed');
+    })).rejects.toThrow('bundle failed');
+    expect(fs.readdirSync(path.join(dest, 'public'))).toEqual(['old.png']);
+    expect(fs.readdirSync(root)).toEqual(['build']);
+  });
+
+  it('rejects incomplete output without replacing the previous bundle', async () => {
+    mockBundle(dest, 'old.png');
+    await expect(refreshBundle(dest, (next) => fs.mkdirSync(next))).rejects.toThrow('complete bundle');
+    expect(fs.readdirSync(path.join(dest, 'public'))).toEqual(['old.png']);
+  });
+
+  it('restores the previous bundle if publishing the new one fails', async () => {
+    mockBundle(dest, 'old.png');
+    const rename = fs.renameSync;
+    const spy = vi.spyOn(fs, 'renameSync').mockImplementation((src, target) => {
+      if (path.basename(src) === 'next') throw new Error('publish failed');
+      return rename(src, target);
+    });
+    try {
+      await expect(refreshBundle(dest, (next) => mockBundle(next, 'new.png'))).rejects.toThrow('publish failed');
+      expect(fs.readdirSync(path.join(dest, 'public'))).toEqual(['old.png']);
+      expect(fs.readdirSync(root)).toEqual(['build']);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('does not replace non-Remotion output or follow a bundle destination symlink', async () => {
+    fs.mkdirSync(dest);
+    fs.writeFileSync(path.join(dest, 'index.html'), '<html>not a bundle</html>');
+    fs.writeFileSync(path.join(dest, 'bundle.js'), '// unrelated website');
+    const build = vi.fn();
+    await expect(refreshBundle(dest, build)).rejects.toThrow('non-bundle');
+    const link = path.join(root, 'link');
+    fs.symlinkSync(dest, link, 'junction');
+    await expect(refreshBundle(link, build)).rejects.toThrow('non-bundle');
+    expect(build).not.toHaveBeenCalled();
+    expect(fs.readFileSync(path.join(dest, 'index.html'), 'utf8')).toContain('not a bundle');
   });
 });
