@@ -239,6 +239,10 @@ tokens、启动方式和数据风险。根据项目证据和用户已有描述�
    `--props=props-<lang>.json` 从同一份 `build/` 渲染各语种，不复制第二套工程目录），
    再用 `ffmpeg -i out/promo.mp4 -vf "select=eq(n,…)"` 从成片抽关键帧回看。
    实际形态是"改哪个镜头就 still 哪几帧，然后整片重渲"，成本可接受且杜绝接缝意外。
+    Windows 环境注意：个别机器上渲染进程的 ffmpeg 写系统临时目录会被拒（在 `%TEMP%` 下
+    创建 `pre-encode.mp4` 报 `Permission denied`，与沙箱/策略相关）。此时渲染前把
+    `TMP`/`TEMP` 指到工程内目录（PowerShell：`$env:TMP='<工程>\.tmp\render'`）即可，
+    不需要改渲染参数或提权。
 5. 像素级自检备小工具：裁剪放大看文字锐度（crop）、两帧像素 diff、
    量元素 bbox 对构图。
 6. **确定性与并发字体铁律**：禁 `Date.now()` / `Math.random()` / 无参 `new Date()`。
