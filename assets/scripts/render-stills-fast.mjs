@@ -1,0 +1,223 @@
+// render-stills-fast.mjs — 单浏览器复用批量抽取预览静帧（~1.8s / 5 帧）
+// 替代并发多条 `npx remotion still` CLI（每次单独拉起完整 Chrome + HTTP 服务会抢占 CPU）。
+//
+// 用法（在 Remotion 工程根目录执行）：
+//   node render-stills-fast.mjs <entryOrBuildDir> <compositionId> <outDir> [options] <frame>:<file.png> [...]
+//
+// 选项：
+//   --bundle-dir=<dir>         传入源码入口（如 src/index.ts）时输出并复用的 bundle 目录，默认 build
+//   --props=<pathOrJson>       JSON 文件路径或内联 JSON 字符串，作为 inputProps（跨平台推荐写 .json 文件）
+//   --browser-executable=<p>   指定 Chrome / chrome-headless-shell 可执行文件路径（也可设 REMOTION_BROWSER_EXECUTABLE）
+//
+// 示例：
+//   node render-stills-fast.mjs src/index.ts AiflPromo out/qa 30:hook.png 120:cta.png
+//   node render-stills-fast.mjs build AiflPromo out/qa --props=props-en.json 30:hook-en.png 120:cta-en.png
+
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+/**
+ * Derive Remotion's platform/arch directory name and executable name for chrome-headless-shell.
+ */
+export function getHeadlessShellSpec(platform = os.platform(), arch = os.arch()) {
+  if (platform === 'darwin') {
+    const tag = arch === 'arm64' ? 'mac-arm64' : 'mac-x64';
+    return { tag, exe: 'chrome-headless-shell' };
+  }
+  if (platform === 'linux') {
+    const tag = arch === 'arm64' ? 'linux-arm64' : 'linux64';
+    const exe = arch === 'arm64' ? 'headless_shell' : 'chrome-headless-shell';
+    return { tag, exe };
+  }
+  if (platform === 'win32') {
+    return { tag: 'win64', exe: 'chrome-headless-shell.exe' };
+  }
+  return null;
+}
+
+/**
+ * Look up an optional shared chrome-headless-shell binary cached under ~/.cache/remotion.
+ */
+export function detectSharedHeadlessShell({
+  homeDir = os.homedir(),
+  platform = os.platform(),
+  arch = os.arch(),
+  existsSync = fs.existsSync,
+} = {}) {
+  const spec = getHeadlessShellSpec(platform, arch);
+  if (!spec) return null;
+  const candidate = path.join(
+    homeDir,
+    '.cache',
+    'remotion',
+    'chrome-headless-shell',
+    spec.tag,
+    `chrome-headless-shell-${spec.tag}`,
+    spec.exe,
+  );
+  return existsSync(candidate) ? candidate : null;
+}
+
+/**
+ * Resolve browser executable priority: CLI flag -> REMOTION_BROWSER_EXECUTABLE -> shared cache -> undefined.
+ */
+export function resolveBrowserExecutable(cliExecutable, { env = process.env, existsSync = fs.existsSync, ...cacheOpts } = {}) {
+  if (cliExecutable) return cliExecutable;
+  if (env.REMOTION_BROWSER_EXECUTABLE) return env.REMOTION_BROWSER_EXECUTABLE;
+  return detectSharedHeadlessShell({ existsSync, ...cacheOpts }) ?? undefined;
+}
+
+/**
+ * Parse a `<frame>:<file>` job descriptor into a validated { frame, file } pair.
+ */
+export function parseFrameJob(arg) {
+  const sep = arg.indexOf(':');
+  if (sep <= 0) {
+    throw new Error(`Invalid frame:file argument "${arg}" (expected e.g. 120:hero.png)`);
+  }
+  const rawFrame = arg.slice(0, sep);
+  const file = arg.slice(sep + 1);
+  if (!/^\d+$/.test(rawFrame) || !file) {
+    throw new Error(`Invalid frame:file argument "${arg}" (expected non-negative integer frame and filename)`);
+  }
+  return { frame: Number(rawFrame), file };
+}
+
+/**
+ * Parse positional arguments and --bundle-dir / --props / --browser-executable flags in any order.
+ */
+export function parseCliArgs(argv) {
+  let bundleDir = 'build';
+  let propsArg;
+  let browserExecutableArg;
+  const positionals = [];
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === '--bundle-dir' && i + 1 < argv.length) {
+      bundleDir = argv[++i];
+    } else if (token.startsWith('--bundle-dir=')) {
+      bundleDir = token.slice('--bundle-dir='.length);
+    } else if (token === '--props' && i + 1 < argv.length) {
+      propsArg = argv[++i];
+    } else if (token.startsWith('--props=')) {
+      propsArg = token.slice('--props='.length);
+    } else if (token === '--browser-executable' && i + 1 < argv.length) {
+      browserExecutableArg = argv[++i];
+    } else if (token.startsWith('--browser-executable=')) {
+      browserExecutableArg = token.slice('--browser-executable='.length);
+    } else if (token.startsWith('--')) {
+      throw new Error(`Unknown option: ${token}`);
+    } else {
+      positionals.push(token);
+    }
+  }
+
+  if (positionals.length < 4) {
+    throw new Error(
+      'Usage: node render-stills-fast.mjs <entryOrBuildDir> <compositionId> <outDir> [--bundle-dir=build] [--props=props.json] [--browser-executable=path] <frame>:<file.png> [...]',
+    );
+  }
+
+  const [entryOrBuildDir, compId, outDir, ...frameArgs] = positionals;
+  return {
+    entryOrBuildDir,
+    compId,
+    outDir,
+    bundleDir,
+    propsArg,
+    browserExecutableArg,
+    jobs: frameArgs.map(parseFrameJob),
+  };
+}
+
+/**
+ * Resolve --props from a JSON file path or an inline JSON object string.
+ */
+export function resolveInputProps(propsArg, cwd = process.cwd(), { existsSync = fs.existsSync, readFileSync = fs.readFileSync } = {}) {
+  if (!propsArg) return undefined;
+  const trimmed = propsArg.trim();
+  const maybeFile = path.resolve(cwd, trimmed);
+  const raw = existsSync(maybeFile) ? readFileSync(maybeFile, 'utf8') : trimmed;
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('--props must resolve to a JSON object');
+  }
+  return parsed;
+}
+
+async function runCli(argv) {
+  const { entryOrBuildDir, compId, outDir, bundleDir, propsArg, browserExecutableArg, jobs } = parseCliArgs(argv);
+  const cwd = process.cwd();
+  const inputProps = resolveInputProps(propsArg, cwd);
+
+  // Resolve Remotion packages from the target Remotion project CWD so the script works anywhere.
+  const projectRequire = createRequire(path.resolve(cwd, 'package.json'));
+  const { openBrowser, selectComposition, renderStill } = projectRequire('@remotion/renderer');
+
+  const sourcePath = path.resolve(cwd, entryOrBuildDir);
+  if (!fs.existsSync(sourcePath)) {
+    throw new Error(`Entry or build path does not exist: ${sourcePath}`);
+  }
+
+  let serveUrl = sourcePath;
+  if (fs.statSync(sourcePath).isFile()) {
+    const { bundle } = projectRequire('@remotion/bundler');
+    const outBundle = path.resolve(cwd, bundleDir);
+    const tb = Date.now();
+    serveUrl = await bundle({ entryPoint: sourcePath, outDir: outBundle });
+    console.log(`Bundled ${entryOrBuildDir} -> ${bundleDir} in ${Date.now() - tb}ms`);
+  }
+
+  const resolvedOutDir = path.resolve(cwd, outDir);
+  fs.mkdirSync(resolvedOutDir, { recursive: true });
+
+  const t0 = Date.now();
+  const browserExecutable = resolveBrowserExecutable(browserExecutableArg);
+  const browser = await openBrowser('chrome', {
+    chromeMode: 'headless-shell',
+    ...(browserExecutable ? { browserExecutable } : {}),
+  });
+
+  try {
+    // Pass `puppeteerInstance` (not `browserInstance`, which @remotion/renderer silently ignores).
+    const composition = await selectComposition({
+      serveUrl,
+      id: compId,
+      ...(inputProps ? { inputProps } : {}),
+      puppeteerInstance: browser,
+    });
+
+    for (const { frame, file } of jobs) {
+      const tf = Date.now();
+      const output = path.join(resolvedOutDir, file);
+      fs.mkdirSync(path.dirname(output), { recursive: true });
+      await renderStill({
+        composition,
+        serveUrl,
+        output,
+        frame,
+        ...(inputProps ? { inputProps } : {}),
+        puppeteerInstance: browser,
+      });
+      console.log(`Rendered ${file} (f${frame}) in ${Date.now() - tf}ms`);
+    }
+  } finally {
+    await browser.close({ silent: true });
+  }
+
+  console.log(`TOTAL single-browser stills (${jobs.length}): ${Date.now() - t0}ms`);
+}
+
+const isMainModule =
+  typeof process.argv[1] === 'string' && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+
+if (isMainModule) {
+  runCli(process.argv.slice(2)).catch((err) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  });
+}

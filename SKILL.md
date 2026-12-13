@@ -167,6 +167,18 @@ SFX；只有完整分镜确认后才进入最终素材采集。用户从 Gallery
 9. **确定性渲染**：禁 `Date.now()`/`Math.random()`，一切伪随机固定
    种子（mulberry32/哈希，seed 从 index 派生），逐帧可复现。
 
+10. **预打包复用、单浏览器静帧与单工程多语**：源码改动后预打包一次 `build/`
+    并保留备份文件（`.orig*`）在工程外，避免打包重复复制大纹理。批量抽 3–8 张预览静帧时
+    避免并发拉起多条 `npx remotion still` CLI（会同时启动多套 Chrome 抢占 CPU），改用
+    `assets/scripts/render-stills-fast.mjs`（支持传 `src/index.ts` 一键打包抽帧，或直接传
+    `build` 复用，并自动探测 `REMOTION_BROWSER_EXECUTABLE` 或用户目录缓存；手写脚本时用
+    `openBrowser('chrome', { chromeMode: 'headless-shell' })` 并向 `selectComposition` / `renderStill`
+    传 **`puppeteerInstance`**——注意 `browserInstance` 会被 `@remotion/renderer` 静默忽略）。
+    多语言版本在**同一套工程代码**内通过 `inputProps` + `--props=props-<lang>.json` 切换，
+    复用同一个 `build/` 出片；单张纹理宽高控制在 `<= 4096px`（大面积模糊图离线烘焙，
+    不在 `>1.2x` 缩放容器上挂运行期 `filter: blur()` / `backdrop-filter`），自托管子集字体
+    在 `useState(() => delayRender(...))` 中同步注册并声明 `unicodeRange`。
+
 ## 工作流
 
 自主自由创作按 `references/pipeline.md` 从阶段 0 连续执行，不逐阶段等待用户确认。
@@ -246,6 +258,7 @@ node workbench/scripts/open.mjs <成片工程目录>   # 链接工程 → 起 de
   helpers(rand/shake/camera/motion)。FlatPanel 与 helpers/camera 需要
   `three` + `@react-three/fiber` + `@remotion/three` 依赖，其余仅需 remotion。
 - `assets/scripts/capture-template.mjs` 复制后改顶部 CONFIG（BASE/路由/选择器）。
+- `assets/scripts/render-stills-fast.mjs` 单浏览器批量抽预览静帧脚本（支持传 `src/index.ts` 或预打包目录 `build`、`--props=props.json` 与 `--browser-executable`，在 `Win/macOS/Linux` 跨平台通用，复用 1 个 `headless-shell` + `puppeteerInstance`）。
 - **SFX 直接使用 Freesound**：读 `references/sfx-sourcing.md`，用
   `assets/scripts/sfx-source.py` 搜索、下载到当前视频工程 `public/audio/sfx/`。
   默认 CC0，允许署名时可选 CC BY；下载时复核详情页许可，自动生成来源清单、
@@ -263,8 +276,8 @@ node workbench/scripts/open.mjs <成片工程目录>   # 链接工程 → 起 de
 - `template/` 完整可渲染工程：`npm install && npx remotion render
   src/index.ts AiflPromo out/promo.mp4`。
 - **测试（仓库内自动验证，新增 demo/组件后跑）**：
-  - 纯函数单测：`npm test`（仓库根 vitest，覆盖 `assets/lib/helpers` 的
-    mulberry32 / velocityAt / lagged / dampedSettle / handheld，确定性断言）。
+  - 纯函数与工具单测：`npm test`（仓库根 vitest，覆盖 `assets/lib/helpers` 与
+    `assets/scripts/render-stills-fast` CLI 解析的确定性断言）。
   - demo 渲染冒烟：`python3 assets/scripts/smoke-render-demos.py` 渲染每个
     带时长导出 demo 的首帧断言不崩（需 `cd template && npm ci` +
     motion-blur，详见 `demos/README.md` 测试与验证一节）。
