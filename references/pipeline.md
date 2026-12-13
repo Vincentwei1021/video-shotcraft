@@ -221,11 +221,13 @@ tokens、启动方式和数据风险。根据项目证据和用户已有描述�
    页面空间 overlay，children 按页面 CSS px 定位、与 layout.json 共坐标系。
 3. **预打包 + 单浏览器静帧验收（最高频动作）**：大纹理/备份文件（`.orig*`）移出
    `public/`，每镜头在计划里写死 2 个验收帧号，完成即跑单浏览器批量静帧脚本
-   `assets/scripts/render-stills-fast.mjs`（传 `src/index.ts` 会就地编出并复用 `build/`，
-   传 `build` 则直接跳过打包）：通过 `openBrowser('chrome', { chromeMode: 'headless-shell' })`
+   `assets/scripts/render-stills-fast.mjs`（传 `src/index.ts` 会重新打包，有 Remotion CLI
+   时读取项目配置。打包成功后完整替换 `build/`，不保留已删素材；只替换空目录或已有 Remotion bundle，
+   源码入口和静帧产物必须在打包目录之外。
+   传 `build` 则原样复用、跳过打包）：通过 `openBrowser('chrome', { chromeMode: 'headless-shell' })`
    打开 **1 个** Chrome 实例并向 `selectComposition` / `renderStill` 传 **`puppeteerInstance`**
    （切勿传会被静默忽略的 `browserInstance`，也避免并发拉起多条 `npx remotion still` CLI
-   导致多浏览器抢占 CPU），5 张 1080p 静帧实测约 `~1.8s`（单卡验收也可直接 `npx remotion still
+   导致多浏览器抢占 CPU），预打包后 5 张 1080p 静帧实测约 `1.8s`，不含打包时间（单卡验收也可直接 `npx remotion still
    build <Comp> out/qa/<name>.png --frame=<N>`）。自己肉眼检查构图/穿帮/文字锐度后才算完成。
    含说明字、角标、图例或关键线条的镜头，按 [审美规则 Q11](aesthetic-rules.md)
    测量成片的实际字高与线宽，再等比缩到 480px 宽复查；交付横、竖两版时分别验收。

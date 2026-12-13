@@ -170,7 +170,7 @@ SFX；只有完整分镜确认后才进入最终素材采集。用户从 Gallery
 10. **预打包复用、单浏览器静帧与单工程多语**：源码改动后预打包一次 `build/`
     并保留备份文件（`.orig*`）在工程外，避免打包重复复制大纹理。批量抽 3–8 张预览静帧时
     避免并发拉起多条 `npx remotion still` CLI（会同时启动多套 Chrome 抢占 CPU），改用
-    `assets/scripts/render-stills-fast.mjs`（支持传 `src/index.ts` 一键打包抽帧，或直接传
+    `assets/scripts/render-stills-fast.mjs`（支持传 `src/index.ts` 刷新打包产物再抽帧，或直接传
     `build` 复用，并自动探测 `REMOTION_BROWSER_EXECUTABLE` 或用户目录缓存；手写脚本时用
     `openBrowser('chrome', { chromeMode: 'headless-shell' })` 并向 `selectComposition` / `renderStill`
     传 **`puppeteerInstance`**——注意 `browserInstance` 会被 `@remotion/renderer` 静默忽略）。
@@ -277,7 +277,7 @@ node workbench/scripts/open.mjs <成片工程目录>   # 链接工程 → 起 de
   src/index.ts AiflPromo out/promo.mp4`。
 - **测试（仓库内自动验证，新增 demo/组件后跑）**：
   - 纯函数与工具单测：`npm test`（仓库根 vitest，覆盖 `assets/lib/helpers` 与
-    `assets/scripts/render-stills-fast` CLI 解析的确定性断言）。
+    `assets/scripts/render-stills-fast` 的 CLI 参数与 bundle 刷新回归）。
   - demo 渲染冒烟：`python3 assets/scripts/smoke-render-demos.py` 渲染每个
     带时长导出 demo 的首帧断言不崩（需 `cd template && npm ci` +
     motion-blur，详见 `demos/README.md` 测试与验证一节）。
