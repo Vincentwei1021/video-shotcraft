@@ -1,7 +1,8 @@
 import { create } from "zustand";
-import type { ClipData, ProjectData, TrackData } from "./types";
-import { uid } from "./types";
-import { CARDS } from "./cards/registry";
+import type { ClipData, CutTransition, ProjectData, TrackData } from "./types";
+import { CUT_TRANSITION_KINDS, uid } from "./types";
+import { CARDS, isVisualClip } from "./cards/registry";
+import { activeCutTransition, clipCuts, MIN_CUT_TRANSITION_FRAMES } from "./cutTransitions";
 import { clipDefaultsFor } from "./cards/types";
 import { demoProject } from "./demoProject";
 import { MANIFEST } from "./cards/projectCards";
@@ -102,6 +103,11 @@ interface WorkbenchState {
   ) => void;
   updateClip: (clipId: string, patch: Partial<ClipData>) => void;
   updateClipProps: (clipId: string, propPatch: Record<string, unknown>) => void;
+  setCutTransition: (
+    toClipId: string,
+    settings: Omit<CutTransition, "fromClipId"> | null,
+    options?: { recordUndo?: boolean },
+  ) => void;
   removeClip: (clipId: string) => void;
   splitClip: (clipId: string, atFrame: number) => void;
   duplicateClip: (clipId: string) => void;
@@ -115,6 +121,12 @@ const mutateProject = (
   const draft = clone(project);
   fn(draft);
   return draft;
+};
+
+const clearCutReferences = (project: ProjectData, removed: Set<string>) => {
+  for (const { clips } of project.tracks)
+    for (const clip of clips)
+      if (clip.transitionIn && removed.has(clip.transitionIn.fromClipId)) delete clip.transitionIn;
 };
 
 export const useStore = create<WorkbenchState>((set, get) => ({
@@ -180,7 +192,9 @@ export const useStore = create<WorkbenchState>((set, get) => ({
     get().commit();
     set((s) => ({
       project: mutateProject(s.project, (d) => {
+        const removed = new Set(d.tracks.find((t) => t.id === trackId)?.clips.map((c) => c.id));
         d.tracks = d.tracks.filter((t) => t.id !== trackId);
+        clearCutReferences(d, removed);
       }),
       selectedClipId: null,
     }));
@@ -260,11 +274,39 @@ export const useStore = create<WorkbenchState>((set, get) => ({
       }),
     })),
 
+  setCutTransition: (toClipId, settings, { recordUndo = true } = {}) => {
+    const { project } = get();
+    const hit = findClip(project, toClipId);
+    if (!hit) return;
+    let transition: CutTransition | undefined;
+    if (settings) {
+      if (!CUT_TRANSITION_KINDS.includes(settings.kind) || !Number.isFinite(settings.duration)) return;
+      const cut = clipCuts(hit.track, isVisualClip).find((c) => c.to.id === toClipId);
+      if (!cut) return;
+      const duration = Math.max(MIN_CUT_TRANSITION_FRAMES, Math.round(settings.duration));
+      const previous = activeCutTransition(cut);
+      if (previous?.kind === settings.kind && previous.duration === duration) return;
+      transition = { fromClipId: cut.from.id, kind: settings.kind, duration };
+    } else if (!hit.clip.transitionIn) {
+      return;
+    }
+    if (recordUndo) get().commit();
+    set({
+      project: mutateProject(project, (d) => {
+        const { clip } = findClip(d, toClipId)!;
+        if (transition) clip.transitionIn = transition;
+        else delete clip.transitionIn;
+      }),
+      previewItem: null,
+    });
+  },
+
   removeClip: (clipId) => {
     get().commit();
     set((s) => ({
       project: mutateProject(s.project, (d) => {
         for (const t of d.tracks) t.clips = t.clips.filter((c) => c.id !== clipId);
+        clearCutReferences(d, new Set([clipId]));
       }),
       selectedClipId:
         s.selectedClipId === clipId ? null : s.selectedClipId,
@@ -291,6 +333,11 @@ export const useStore = create<WorkbenchState>((set, get) => ({
           duration: left.duration - local,
           inOffset: left.inOffset + local * left.speed,
         };
+        delete right.transitionIn;
+        // The new right half still touches the original downstream cut.
+        for (const { clips } of d.tracks)
+          for (const c of clips)
+            if (c.transitionIn?.fromClipId === left.id) c.transitionIn.fromClipId = rightId;
         left.duration = local;
         h.track.clips.push(right);
       }),
@@ -312,6 +359,7 @@ export const useStore = create<WorkbenchState>((set, get) => ({
           id: newId,
           start: h.clip.start + h.clip.duration,
         };
+        delete copy.transitionIn;
         h.track.clips.push(copy);
       }),
       selectedClipId: newId,

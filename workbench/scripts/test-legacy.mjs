@@ -106,6 +106,33 @@ test("the shared preview/export composition renders every retired clip instead o
   });
 });
 
+test("seam effects stay inside the participating clips, with unchanged sequence bounds and layering", () => {
+  const first = { ...oldProject.tracks[0].clips[0], start: 0, duration: 20 };
+  const second = { ...oldProject.tracks[0].clips[1], start: 20, duration: 20, transitionIn: {
+    fromClipId: first.id, kind: "fade-white", duration: 10,
+  } };
+  const overlay = { ...oldProject.tracks[0].clips[2], start: 0, duration: 40 };
+  const underneath = { ...oldProject.tracks[0].clips[3], start: 0, duration: 40 };
+  const project = { ...oldProject, tracks: [
+    { id: "overlay", clips: [overlay] }, { id: "shots", clips: [second, first] }, { id: "underneath", clips: [underneath] },
+  ] };
+  const sequences = MainComposition({ project }).props.children;
+  assert.deepEqual(sequences.map(el => [el.key, el.props.from, el.props.durationInFrames]), [
+    [underneath.id, 0, 40], [second.id, 20, 20], [first.id, 0, 20], [overlay.id, 0, 40],
+  ]);
+  assert.deepEqual(sequences.map(el => el.props.children.props.phases), [
+    undefined,
+    [{ kind: "fade-white", start: 0, duration: 5, entering: true }],
+    [{ kind: "fade-white", start: 15, duration: 5, entering: false }],
+    undefined,
+  ]);
+  assert.deepEqual(sequences[1].props.children.props.style, {
+    opacity: 0.8, transform: "translate(12px, -4px) scale(1.1)",
+  });
+  project.tracks[1].hidden = true;
+  assert.deepEqual(MainComposition({ project }).props.children.map(el => el.key), [underneath.id, overlay.id]);
+});
+
 test("current definitions take precedence over compatibility IDs and duplicates", () => {
   const current = CARDS["demo:HitCounter"];
   const old = { ...CARDS["demo:CounterConfetti"], id: current.id };

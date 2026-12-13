@@ -367,6 +367,15 @@ body {
 .trim-l::after { left: 3px; }
 .trim-r::after { right: 3px; }
 
+.cut-marker {
+  position: absolute; top: 1px; z-index: 3; transform: translateX(-50%);
+  display: grid; place-items: center; width: 19px; height: 17px; padding: 0;
+  border: 1px solid #63636f; border-radius: 4px;
+  background: #292930; color: #f3f3f8; font-family: inherit; font-size: 11px; line-height: 1; cursor: pointer;
+}
+.cut-marker:hover, .cut-marker:focus-visible { border-color: #fff; }
+.cut-marker.active { background: #0b5eb5; border-color: #459eff; color: #fff; }
+
 /* 播放头（Apple 系统红） */
 .playhead {
   position: absolute; top: 0; bottom: 0; width: 1px;

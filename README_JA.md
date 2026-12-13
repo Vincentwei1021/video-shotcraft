@@ -8,7 +8,7 @@
 
 # video-shotcraft
 
-[English](README.md) | [中文](README_CN.md) | [繁體中文](README_TW.md) | **日本語** | [Русский](README_RU.md) | [Türkçe](README_TR.md)
+[English](README.md) | [中文](README_CN.md) | [繁體中文](README_TW.md) | **日本語** | [Русский](README_RU.md) | [Türkçe](README_TR.md) | [العربية](README_AR.md)
 
 [![Gallery](https://img.shields.io/badge/Gallery-live%20previews-d3923c)](https://vincentwei1021.github.io/video-shotcraft/) <a href="#wechat-community"><img src="https://img.shields.io/badge/WeChat%20%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97-07C160?style=flat&amp;logo=wechat&amp;logoColor=white" alt="WeChat グループ" height="20"></a>
 [![Showcase](https://img.shields.io/badge/Showcase-community%20videos-7c3aed)](https://vincentwei1021.github.io/video-shotcraft/showcase.html)
@@ -311,10 +311,10 @@ BGM と既存テンプレート音声の提供元
 
 ## 💬 WeChat グループ
 
-「Vincent 的 AI 交流群 6」で、AI アプリ、プログラミング、動画制作について交流しましょう。
+「Vincent 的 AI 交流群 9」で、AI アプリ、プログラミング、動画制作について交流しましょう。
 
-<a href="assets/wechat-group.png?v=6"><img src="assets/wechat-group.png?v=6" alt="Vincent の AI WeChat グループ参加用 QR コード" width="400"></a>
+<a href="assets/wechat-group.png?v=9"><img src="assets/wechat-group.png?v=9" alt="Vincent の AI WeChat グループ参加用 QR コード" width="400"></a>
 
 WeChat で QR コードを読み取って参加できます。スマートフォンでは画像を保存し、WeChat のスキャン機能でアルバムから選んでください。
 
-この QR コードは **2026-12-06 より前**まで有効です（WeChat の表示を優先）。期限切れの場合は、[X で Vincent に連絡](https://x.com/VincentWei93)して最新の参加方法を確認してください。
+この QR コードは **2026-12-16 より前**まで有効です（WeChat の表示を優先）。期限切れの場合は、[X で Vincent に連絡](https://x.com/VincentWei93)して最新の参加方法を確認してください。

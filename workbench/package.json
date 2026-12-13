@@ -6,6 +6,7 @@
   "scripts": {
     "test:platform": "node --test scripts/test-platform.mjs",
     "test:themes": "node scripts/test-themes.mjs",
+    "test:cut-transitions": "node --test scripts/test-cut-transitions.mjs",
     "test:legacy": "node scripts/gen-index.mjs && node scripts/test-legacy.mjs",
     "gen": "node scripts/gen-index.mjs",
     "prepare": "node scripts/gen-index.mjs",

@@ -8,7 +8,7 @@
 
 # video-shotcraft
 
-[English](README.md) | [中文](README_CN.md) | [繁體中文](README_TW.md) | [日本語](README_JA.md) | **Русский** | [Türkçe](README_TR.md)
+[English](README.md) | [中文](README_CN.md) | [繁體中文](README_TW.md) | [日本語](README_JA.md) | **Русский** | [Türkçe](README_TR.md) | [العربية](README_AR.md)
 
 [![Галерея](https://img.shields.io/badge/Gallery-live%20previews-d3923c)](https://vincentwei1021.github.io/video-shotcraft/) <a href="#wechat-community"><img src="https://img.shields.io/badge/%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE%20WeChat-07C160?style=flat&amp;logo=wechat&amp;logoColor=white" alt="Сообщество WeChat" height="20"></a>
 [![Витрина](https://img.shields.io/badge/Showcase-community%20videos-7c3aed)](https://vincentwei1021.github.io/video-shotcraft/showcase.html)
@@ -316,10 +316,10 @@ CLI поиска и загрузки Video Shotcraft реализован нез
 
 ## 💬 Сообщество WeChat
 
-Присоединяйтесь к «Vincent 的 AI 交流群 6», чтобы обсуждать приложения ИИ, программирование и создание видео.
+Присоединяйтесь к «Vincent 的 AI 交流群 9», чтобы обсуждать приложения ИИ, программирование и создание видео.
 
-<a href="assets/wechat-group.png?v=6"><img src="assets/wechat-group.png?v=6" alt="QR-код AI-сообщества Vincent в WeChat" width="400"></a>
+<a href="assets/wechat-group.png?v=9"><img src="assets/wechat-group.png?v=9" alt="QR-код AI-сообщества Vincent в WeChat" width="400"></a>
 
 Отсканируйте QR-код в WeChat. На телефоне сохраните изображение и выберите его из альбома в функции сканирования WeChat.
 
-QR-код действителен **до 2026-12-06**; ориентируйтесь на уведомление WeChat. Если срок истёк, [свяжитесь с Vincent в X](https://x.com/VincentWei93), чтобы узнать актуальный способ вступить.
+QR-код действителен **до 2026-12-16**; ориентируйтесь на уведомление WeChat. Если срок истёк, [свяжитесь с Vincent в X](https://x.com/VincentWei93), чтобы узнать актуальный способ вступить.
