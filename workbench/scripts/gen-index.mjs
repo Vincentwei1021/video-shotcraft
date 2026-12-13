@@ -198,19 +198,24 @@ const categoryEn = Object.fromEntries(
 const categories = [...new Set(demos.map((d) => meta[d.stem].categoryKey))]
   .sort((a, b) => (catOrder.indexOf(a) + 1 || 99) - (catOrder.indexOf(b) + 1 || 99))
   .map((k) => lib.categories?.[k]?.zh ?? k);
-// 俄文：workbench/i18n/ru/*.json 是平铺的 { 中文原文: 俄文 }（名称 / 分类 / 一句话），只取当前及旧工程兼容 demo 用到的条目
-const ruAll = {};
-const ruDir = join(wb, "i18n/ru");
-if (existsSync(ruDir))
-  for (const f of readdirSync(ruDir).filter((n) => n.endsWith(".json")).sort())
-    Object.assign(ruAll, JSON.parse(readFileSync(join(ruDir, f), "utf8")));
-const ruUsed = new Set(categories);
+// 俄文 / 葡萄牙文（巴西）：workbench/i18n/<lang>/*.json 是平铺的 { 中文原文: 译文 }（名称 / 分类 / 一句话），
+// 只取当前及旧工程兼容 demo 用到的条目
+const textUsed = new Set(categories);
 for (const m of Object.values(meta)) {
-  ruUsed.add(m.name).add(m.card);
-  if (m.summary) ruUsed.add(m.summary);
+  textUsed.add(m.name).add(m.card);
+  if (m.summary) textUsed.add(m.summary);
 }
-for (const card of legacy) ruUsed.add(card.name).add(card.category);
-const textRu = Object.fromEntries(Object.entries(ruAll).filter(([zh]) => ruUsed.has(zh)));
+for (const card of legacy) textUsed.add(card.name).add(card.category);
+const loadText = (lang) => {
+  const all = {};
+  const dir = join(wb, "i18n", lang);
+  if (existsSync(dir))
+    for (const f of readdirSync(dir).filter((n) => n.endsWith(".json")).sort())
+      Object.assign(all, JSON.parse(readFileSync(join(dir, f), "utf8")));
+  return Object.fromEntries(Object.entries(all).filter(([zh]) => textUsed.has(zh)));
+};
+const textRu = loadText("ru");
+const textPt = loadText("pt");
 writeFileSync(
   join(wb, "src/cards/demoMeta.ts"),
   banner +
@@ -219,7 +224,8 @@ writeFileSync(
     `export const DEMO_META: Record<string, DemoMeta> = ${JSON.stringify(meta, null, 2)};\n\n` +
     `/** 画廊分类（中文，按画廊顺序），只含有 demo 的分类 */\nexport const DEMO_CATEGORIES: string[] = ${JSON.stringify(categories)};\n` +
     `/** 分类中文名 → 英文名（i18n 词典合并用，英文界面按此显示分类） */\nexport const DEMO_CATEGORY_EN: Record<string, string> = ${JSON.stringify(categoryEn)};\n` +
-    `/** 中文原文 → 俄文（demo 卡名 / 分类 / 一句话，来自 workbench/i18n/ru/*.json，俄文界面按此显示） */\nexport const DEMO_TEXT_RU: Record<string, string> = ${JSON.stringify(textRu, null, 2)};\n`,
+    `/** 中文原文 → 俄文（demo 卡名 / 分类 / 一句话，来自 workbench/i18n/ru/*.json，俄文界面按此显示） */\nexport const DEMO_TEXT_RU: Record<string, string> = ${JSON.stringify(textRu, null, 2)};\n` +
+    `/** 中文原文 → 葡萄牙文（巴西）（来自 workbench/i18n/pt/*.json，葡萄牙文界面按此显示） */\nexport const DEMO_TEXT_PT: Record<string, string> = ${JSON.stringify(textPt, null, 2)};\n`,
 );
 
 // —— 素材清单：扫描 public/（成片工程素材经符号链接接入；cardpreviews / bgmlib 单列）——
