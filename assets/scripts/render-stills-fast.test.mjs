@@ -3,12 +3,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  assertSeparateBundlePaths,
   detectSharedHeadlessShell,
   parseCliArgs,
   parseFrameJob,
   refreshBundle,
   resolveBrowserExecutable,
   resolveInputProps,
+  runProjectBundle,
 } from './render-stills-fast.mjs';
 
 describe('render-stills-fast CLI helpers', () => {
@@ -182,5 +184,43 @@ describe('source-mode bundle refresh', () => {
     await expect(refreshBundle(link, build)).rejects.toThrow('non-bundle');
     expect(build).not.toHaveBeenCalled();
     expect(fs.readFileSync(path.join(dest, 'index.html'), 'utf8')).toContain('not a bundle');
+  });
+
+  it('keeps source-mode bundling available to JS-API-only projects', async () => {
+    const bundle = vi.fn((opts) => mockBundle(opts.outDir, 'new.png'));
+    const projectRequire = vi.fn(() => ({ bundle }));
+    projectRequire.resolve = () => {
+      throw Object.assign(new Error('No CLI installed'), { code: 'MODULE_NOT_FOUND' });
+    };
+    const entry = path.join(root, 'entry.jsx');
+    await refreshBundle(dest, (next) => runProjectBundle(projectRequire, entry, next));
+    expect(projectRequire).toHaveBeenCalledWith('@remotion/bundler');
+    expect(bundle).toHaveBeenCalledWith({ entryPoint: entry, outDir: expect.any(String) });
+    expect(fs.readdirSync(path.join(dest, 'public'))).toEqual(['new.png']);
+  });
+
+  it('rejects source and output paths that alias the bundle through a parent symlink', () => {
+    mockBundle(dest, 'old.png');
+    const project = path.join(root, 'project');
+    fs.mkdirSync(project);
+    const alias = path.join(project, 'alias');
+    fs.symlinkSync(root, alias, 'junction');
+    const entry = path.join(root, 'entry.jsx');
+    const out = path.join(root, 'out');
+    fs.writeFileSync(entry, '// entry');
+    const linkedBundle = path.join(alias, 'build');
+    expect(() => assertSeparateBundlePaths(dest, entry, path.join(linkedBundle, 'qa'), []))
+      .toThrow('must be outside --bundle-dir');
+    expect(() => assertSeparateBundlePaths(linkedBundle, path.join(dest, 'bundle.js'), out, []))
+      .toThrow('must be outside --bundle-dir');
+    expect(() => assertSeparateBundlePaths(dest, entry, path.join(alias, 'out'), []))
+      .not.toThrow();
+  });
+
+  it('rejects a still file inside the bundle even when its output directory is outside', () => {
+    mockBundle(dest, 'old.png');
+    const entry = path.join(root, 'entry.jsx');
+    expect(() => assertSeparateBundlePaths(dest, entry, root, [path.join(dest, 'still.png')]))
+      .toThrow('must be outside --bundle-dir');
   });
 });

@@ -171,6 +171,29 @@ const isWithin = (dir, file) => {
   return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith(`..${path.sep}`);
 };
 
+function realPathWithMissingTail(file) {
+  try {
+    return fs.realpathSync.native(file);
+  } catch (error) {
+    const parent = path.dirname(file);
+    if (error.code !== 'ENOENT' || parent === file) throw error;
+    if (fs.lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error(`Cannot use a path with a broken symlink: ${file}`);
+    }
+    return path.join(realPathWithMissingTail(parent), path.basename(file));
+  }
+}
+
+/** Reject both direct descendants and aliases before replacing a bundle. */
+export function assertSeparateBundlePaths(bundle, entry, outDir, outputs) {
+  const physicalBundle = realPathWithMissingTail(bundle);
+  for (const file of [entry, outDir, ...outputs]) {
+    if (isWithin(bundle, file) || isWithin(physicalBundle, realPathWithMissingTail(file))) {
+      throw new Error(`The source entry and still outputs must be outside --bundle-dir: ${file}`);
+    }
+  }
+}
+
 /**
  * Stage on the same filesystem so a failed bundle leaves the previous build
  * untouched and a successful one never inherits its files.
@@ -207,10 +230,17 @@ export async function refreshBundle(outDir, build) {
   }
 }
 
-function runBundleCli(projectRequire, entry, destination) {
+export function runProjectBundle(projectRequire, entry, destination) {
   // The CLI reads remotion.config.ts (custom public dir, webpack overrides,
-  // etc.); a plain API call to bundle() would ignore it.
-  const manifest = projectRequire.resolve('@remotion/cli/package.json');
+  // etc.). Projects using just the JS packages still use the bundler API.
+  let manifest;
+  try {
+    manifest = projectRequire.resolve('@remotion/cli/package.json');
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+    const { bundle } = projectRequire('@remotion/bundler');
+    return bundle({ entryPoint: entry, outDir: destination });
+  }
   const cli = path.resolve(path.dirname(manifest), projectRequire(manifest).bin.remotion);
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [cli, 'bundle', entry, `--out-dir=${destination}`], {
@@ -230,6 +260,7 @@ async function runCli(argv) {
   const { entryOrBuildDir, compId, outDir, bundleDir, propsArg, browserExecutableArg, jobs } = parseCliArgs(argv);
   const cwd = process.cwd();
   const resolvedOutDir = path.resolve(cwd, outDir);
+  const outputs = jobs.map(({ file }) => path.join(resolvedOutDir, file));
   const inputProps = resolveInputProps(propsArg, cwd);
 
   // Resolve Remotion packages from the target Remotion project CWD so the script works anywhere.
@@ -244,11 +275,13 @@ async function runCli(argv) {
   let serveUrl = sourcePath;
   if (fs.statSync(sourcePath).isFile()) {
     const outBundle = path.resolve(cwd, bundleDir);
-    if (isWithin(outBundle, sourcePath) || isWithin(outBundle, resolvedOutDir)) {
-      throw new Error('The source entry and still output directory must be outside --bundle-dir.');
-    }
+    const checkPaths = () => assertSeparateBundlePaths(outBundle, sourcePath, resolvedOutDir, outputs);
+    checkPaths();
     const tb = Date.now();
-    serveUrl = await refreshBundle(outBundle, (next) => runBundleCli(projectRequire, sourcePath, next));
+    serveUrl = await refreshBundle(outBundle, async (next) => {
+      await runProjectBundle(projectRequire, sourcePath, next);
+      checkPaths();
+    });
     console.log(`Bundled ${entryOrBuildDir} -> ${bundleDir} in ${Date.now() - tb}ms`);
   }
 
@@ -270,9 +303,9 @@ async function runCli(argv) {
       puppeteerInstance: browser,
     });
 
-    for (const { frame, file } of jobs) {
+    for (const [i, { frame, file }] of jobs.entries()) {
       const tf = Date.now();
-      const output = path.join(resolvedOutDir, file);
+      const output = outputs[i];
       fs.mkdirSync(path.dirname(output), { recursive: true });
       await renderStill({
         composition,
