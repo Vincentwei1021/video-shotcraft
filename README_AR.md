@@ -60,16 +60,6 @@
 <table>
 <tr>
 <td align="center" valign="middle" width="25%">
-  <a href="https://apinebula.ai/ref/HLROcb4p"><img src="./assets/readme/sponsors/apinebula.png" width="200" alt="APINEBULA logo"></a><br>
-  <a href="https://apinebula.ai/ref/HLROcb4p"><b>APINEBULA</b></a>
-</td>
-<td>
-  <p>شكراً لـ APINEBULA على رعاية هذا المشروع! APINEBULA هي منصة تجميع ذكاء اصطناعي من الدرجة المؤسسية تديرها 银河录像局. بدعم من موارد منصتها الأم، توفر وصولاً مستقراً وفعالاً من حيث التكلفة إلى واجهات برمجة تطبيقات نماذج اللغة الكبيرة للمطورين والفرق والمؤسسات. وصول بقدرات كاملة إلى Claude و GPT و Gemini ونماذج رائدة أخرى عبر واجهة برمجة تطبيقات واحدة، مع تسعير النماذج يبدأ من 6% من السعر العادي. تشمل خدمات المؤسسات التزامن العالي، العقود الرسمية، التحويلات المصرفية للشركات والفوترة.</p>
-  <p><a href="https://apinebula.ai/ref/HLROcb4p">سجل عبر هذا الرابط</a> وأدخل الرمز الترويجي <b>video</b> عند الشحن للحصول على <b>خصم 10%</b>.</p>
-</td>
-</tr>
-<tr>
-<td align="center" valign="middle" width="25%">
   <a href="https://www.openlux.ai/register?channel=c_n68puogw"><img src="./assets/readme/sponsors/openlux.png" width="168" alt="OpenLux logo"></a><br>
   <a href="https://www.openlux.ai/register?channel=c_n68puogw"><b>OpenLux</b></a>
 </td>
