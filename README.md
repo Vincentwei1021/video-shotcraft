@@ -19,6 +19,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-skill-d97757)](SKILL.md)
 [![Codex](https://img.shields.io/badge/Codex-skill-10a37f)](SKILL.md)
+[![Caporia capability audit](https://caporia.co/audit/a2b09804-63bb-417b-b330-d21d5ab2413a/badge.svg)](https://caporia.co/audit/a2b09804-63bb-417b-b330-d21d5ab2413a)
 [![AtomGit Star](https://atomgit.com/VincentWei/video-shotcraft/star/badge.svg)](https://atomgit.com/VincentWei/video-shotcraft)
 
 <a href="https://trendshift.io/repositories/88911?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-88911" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/88911" alt="Vincentwei1021%2Fvideo-shotcraft | Trendshift" width="250" height="55"/></a>
@@ -246,6 +247,17 @@ For the full workflow see [SKILL.md](SKILL.md), the [production pipeline](refere
 [visual QA criteria](references/aesthetic-rules.md).
 
 </details>
+
+## What this skill accesses
+
+- **Shell:** runs Node.js/npm (Remotion render, template, workbench), `ffmpeg`/`ffprobe` for frame checks and QA, `uv` for the optional BGM beat analysis, and Python scripts for shot sheets and JianYing draft export.
+- **Files:** reads and writes inside each video project folder. JianYing export, when you ask for it, writes a draft into `~/Movies/JianyingPro/User Data/Projects/com.lveditor.draft` on macOS.
+- **Network, only when used:**
+  - npm registry and Remotion's headless Chrome download on first install/render.
+  - [Freesound](https://freesound.org) for SFX search and preview downloads (no API key).
+  - Page capture (`assets/scripts/capture-template.mjs`) uses `puppeteer` to screenshot your own product, which you run locally at the configured base URL.
+  - Optional social publishing (`publish/upload_post.py`) calls `api.upload-post.com`. The skill's instructions call for confirming the copy and platforms and passing a `--dry-run` before anything is posted.
+- **Secrets:** `UPLOAD_POST_API_KEY` and `UPLOAD_POST_USER`, read from the environment, used only by the optional publisher. Nothing else needs a key.
 
 ## Audio and assets
 
