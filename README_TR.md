@@ -55,16 +55,6 @@ Bu bir yapay zeka video üreticisi değildir. Her kare, kendi ekran görüntüle
 <table>
 <tr>
 <td align="center" valign="middle" width="25%">
-  <a href="https://apinebula.ai/ref/HLROcb4p"><img src="./assets/readme/sponsors/apinebula.png" width="200" alt="APINEBULA logosu"></a><br>
-  <a href="https://apinebula.ai/ref/HLROcb4p"><b>APINEBULA</b></a>
-</td>
-<td>
-  <p>Bu projeye sponsor olduğu için APINEBULA'ya teşekkürler! APINEBULA, 银河录像局 tarafından işletilen kurumsal düzeyde bir yapay zeka API toplama platformudur. Geliştiriciler, ekipler ve kurumlar için büyük dil modeli API'lerine kararlı ve uygun maliyetli erişim sağlar; tek bir API üzerinden Claude, GPT, Gemini ve diğer önde gelen modellere normal fiyatın %6'sından başlayan fiyatlarla ulaşabilirsiniz.</p>
-  <p><a href="https://apinebula.ai/ref/HLROcb4p">Bu bağlantıdan kayıt olun</a> ve bakiye yüklerken <b>video</b> promosyon kodunu girerek <b>%10 indirim</b> kazanın.</p>
-</td>
-</tr>
-<tr>
-<td align="center" valign="middle" width="25%">
   <a href="https://www.openlux.ai/register?channel=c_n68puogw"><img src="./assets/readme/sponsors/openlux.png" width="168" alt="OpenLux logosu"></a><br>
   <a href="https://www.openlux.ai/register?channel=c_n68puogw"><b>OpenLux</b></a>
 </td>
