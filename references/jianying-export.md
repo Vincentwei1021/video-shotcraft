@@ -84,6 +84,7 @@ def f2us(f): return round(f * 1_000_000 / FPS)   # 帧 → 微秒
 封面抽帧需要 ffmpeg。建轨骨架（synapse-promo-v2 验收版蒸馏）：
 
 ```python
+import os
 import pyJianYingDraft as draft
 
 folder = draft.DraftFolder(STAGING)          # 先建到暂存目录，装库是独立步骤
