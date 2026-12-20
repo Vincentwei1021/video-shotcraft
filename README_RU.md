@@ -306,9 +306,9 @@ CLI поиска и загрузки Video Shotcraft реализован нез
 
 ## 💬 Сообщество WeChat
 
-Присоединяйтесь к «Vincent 的 AI 交流群 7», чтобы обсуждать приложения ИИ, программирование и создание видео.
+Присоединяйтесь к «Vincent 的 AI 交流群 4», чтобы обсуждать приложения ИИ, программирование и создание видео.
 
-<a href="assets/wechat-group.png?v=7-20261220"><img src="assets/wechat-group.png?v=7-20261220" alt="QR-код AI-сообщества Vincent в WeChat" width="400"></a>
+<a href="assets/wechat-group.png?v=4-20261220"><img src="assets/wechat-group.png?v=4-20261220" alt="QR-код AI-сообщества Vincent в WeChat" width="400"></a>
 
 Отсканируйте QR-код в WeChat. На телефоне сохраните изображение и выберите его из альбома в функции сканирования WeChat.
 
