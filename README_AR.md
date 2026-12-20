@@ -316,9 +316,9 @@ Loom**. توثق البطاقات التقنيات (التوقيت، منحني�
 
 ## 💬 مجتمع WeChat
 
-انضم إلى «Vincent 的 AI 交流群 7» للدردشة حول تطبيقات الذكاء الاصطناعي، والبرمجة، وإنشاء الفيديو.
+انضم إلى «Vincent 的 AI 交流群 4» للدردشة حول تطبيقات الذكاء الاصطناعي، والبرمجة، وإنشاء الفيديو.
 
-<a href="assets/wechat-group.png?v=7-20261220"><img src="assets/wechat-group.png?v=7-20261220" alt="Vincent’s AI WeChat community QR code" width="400"></a>
+<a href="assets/wechat-group.png?v=4-20261220"><img src="assets/wechat-group.png?v=4-20261220" alt="Vincent’s AI WeChat community QR code" width="400"></a>
 
 امسح باستخدام WeChat للانضمام. على الهاتف، احفظ الصورة، ثم افتح ميزة المسح في WeChat واخترها من ألبومك.
 
