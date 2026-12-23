@@ -301,10 +301,10 @@ BGM と既存テンプレート音声の提供元
 
 ## 💬 WeChat グループ
 
-「Vincent 的 AI 交流群 7」で、AI アプリ、プログラミング、動画制作について交流しましょう。
+Vincent の AI コミュニティに参加するには、まず WeChat で下の QR コードを読み取り、「宇宙常数」を友だちに追加してください。そのアカウントからグループに招待します。AI アプリ、プログラミング、動画制作について交流しましょう。
 
-<a href="assets/wechat-group.png?v=7-20261223"><img src="assets/wechat-group.png?v=7-20261223" alt="Vincent の AI WeChat グループ参加用 QR コード" width="400"></a>
+<a href="assets/wechat-group.png?v=contact-eb806142-v2"><img src="assets/wechat-group.png?v=contact-eb806142-v2" alt="「宇宙常数」を WeChat の友だちに追加する QR コード" width="400"></a>
 
-WeChat で QR コードを読み取って参加できます。スマートフォンでは画像を保存し、WeChat のスキャン機能でアルバムから選んでください。
+これは友だち追加用の QR コードで、直接グループに参加するものではありません。スマートフォンでは画像を保存し、WeChat のスキャン機能でアルバムから選んでください。
 
-この QR コードは **2026-12-28 より前**まで有効です（WeChat の表示を優先）。期限切れの場合は、[X で Vincent に連絡](https://x.com/VincentWei93)して最新の参加方法を確認してください。
+友だち追加やグループ参加で問題がある場合は、[X で Vincent に連絡](https://x.com/VincentWei93)してください。
