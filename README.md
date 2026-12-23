@@ -325,10 +325,10 @@ Sponsorship is entirely optional. Stars, feedback, and sharing are just as welco
 
 ## 💬 WeChat community
 
-To join Vincent’s AI community, scan the QR code below with WeChat and add “宇宙常数” as a contact. This account will then invite you to the group to chat about AI applications, coding, and video creation.
+Join “Vincent 的 AI 交流群 7” to chat about AI applications, coding, and video creation.
 
-<a href="assets/wechat-group.png?v=contact-eb806142"><img src="assets/wechat-group.png?v=contact-eb806142" alt="WeChat QR code to add 宇宙常数 as a contact" width="400"></a>
+<a href="assets/wechat-group.png?v=7-20261223"><img src="assets/wechat-group.png?v=7-20261223" alt="Vincent’s AI WeChat community QR code" width="400"></a>
 
-This QR code adds a contact; it does not join the group directly. On a phone, save the image, then open WeChat’s Scan feature and select it from your album.
+Scan with WeChat to join. On a phone, save the image, then open WeChat’s Scan feature and select it from your album.
 
-If you have trouble adding the contact or joining the group, [contact Vincent on X](https://x.com/VincentWei93).
+This QR code is valid before **2026-12-28**, subject to WeChat’s notice. If it has expired, [contact Vincent on X](https://x.com/VincentWei93) for the latest way to join.
