@@ -55,17 +55,6 @@ Bu bir yapay zeka video üreticisi değildir. Her kare, kendi ekran görüntüle
 <table>
 <tr>
 <td align="center" valign="middle" width="25%">
-  <a href="https://www.openlux.ai/register?channel=c_n68puogw"><img src="./assets/readme/sponsors/openlux.png" width="168" alt="OpenLux logosu"></a><br>
-  <a href="https://www.openlux.ai/register?channel=c_n68puogw"><b>OpenLux</b></a>
-</td>
-<td>
-  <p>Bu projeye sponsor olduğu için OpenLux'a teşekkürler! OpenLux, dünyanın önde gelen sağlayıcılarının yapay zeka modellerini bir araya getiren hepsi bir arada bir iş platformudur. Hızlı, güvenilir hizmet ve teknik destekle Claude, OpenAI ve Gemini modellerinde resmi fiyatların sırasıyla %8,82, %4 ve %8'ine varan temel fiyatlandırma sunar.</p>
-  <p>video-shotcraft kullanıcılarına özel teklif: Referans bağlantımız üzerinden kayıt olun ve kredi yüklemelerinde %7,5'e varan indirimden yararlanın!</p>
-  <p><a href="https://www.openlux.ai/register?channel=c_n68puogw">OpenLux ile başlayın →</a></p>
-</td>
-</tr>
-<tr>
-<td align="center" valign="middle" width="25%">
   <a href="https://aws.amazon.com/"><img src="./assets/readme/sponsors/aws.svg" width="200" alt="AWS logosu"></a><br>
   <a href="https://aws.amazon.com/"><b>AWS</b></a>
 </td>

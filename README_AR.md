@@ -60,17 +60,6 @@
 <table>
 <tr>
 <td align="center" valign="middle" width="25%">
-  <a href="https://www.openlux.ai/register?channel=c_n68puogw"><img src="./assets/readme/sponsors/openlux.png" width="168" alt="OpenLux logo"></a><br>
-  <a href="https://www.openlux.ai/register?channel=c_n68puogw"><b>OpenLux</b></a>
-</td>
-<td>
-  <p>شكراً لـ OpenLux على رعاية هذا المشروع! OpenLux هي منصة ذكاء اصطناعي شاملة للشركات، تجمع نماذج الذكاء الاصطناعي الرائدة من كبار المزودين حول العالم. مع خدمة سريعة وموثوقة ودعم فني مستجيب، تقدم OpenLux تسعيراً أساسياً لنماذج Claude و OpenAI و Gemini يصل إلى 8.82% و 4% و 8% من الأسعار الرسمية على التوالي.</p>
-  <p>عرض حصري لمستخدمي video-shotcraft: سجل عبر رابط الإحالة الخاص بنا واستمتع بخصم يصل إلى 7.5% على شحن الرصيد!</p>
-  <p><a href="https://www.openlux.ai/register?channel=c_n68puogw">ابدأ مع OpenLux →</a></p>
-</td>
-</tr>
-<tr>
-<td align="center" valign="middle" width="25%">
   <a href="https://aws.amazon.com/"><img src="./assets/readme/sponsors/aws.svg" width="200" alt="AWS logo"></a><br>
   <a href="https://aws.amazon.com/"><b>AWS</b></a>
 </td>
