@@ -124,6 +124,15 @@ export function parseCliArgs(argv) {
   }
 
   const [entryOrBuildDir, compId, outDir, ...frameArgs] = positionals;
+  const jobs = frameArgs.map(parseFrameJob);
+  const destinations = new Set();
+  for (const { file } of jobs) {
+    const output = path.join(path.resolve(outDir), file);
+    if (destinations.has(output)) {
+      throw new Error(`Duplicate still output: ${output}. Use a different filename for each frame.`);
+    }
+    destinations.add(output);
+  }
   return {
     entryOrBuildDir,
     compId,
@@ -131,7 +140,7 @@ export function parseCliArgs(argv) {
     bundleDir,
     propsArg,
     browserExecutableArg,
-    jobs: frameArgs.map(parseFrameJob),
+    jobs,
   };
 }
 

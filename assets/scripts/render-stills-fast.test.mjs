@@ -224,3 +224,16 @@ describe('source-mode bundle refresh', () => {
       .toThrow('must be outside --bundle-dir');
   });
 });
+
+describe('batch still destinations', () => {
+  it('rejects two jobs writing the same normalized output before rendering', () => {
+    for (const file of ['hero.png', './hero.png', 'qa/../hero.png']) {
+      expect(() => parseCliArgs(['build', 'Demo', 'out', '0:hero.png', '30:' + file]))
+        .toThrow(/duplicate.*hero\.png/i);
+    }
+  });
+
+  it('allows multiple copies of the same frame in different directories', () => {
+    expect(parseCliArgs(['build', 'Demo', 'out', '0:a/hero.png', '0:b/hero.png']).jobs).toHaveLength(2);
+  });
+});
