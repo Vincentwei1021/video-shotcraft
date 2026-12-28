@@ -153,7 +153,7 @@ ln -s "$(pwd)" ~/.codex/skills/video-shotcraft    # Codex
 | Remotion 工程 | 整支片的原始碼：每個鏡頭都是一個 React 元件，你或 agent 都能改 |
 | 動效工作臺 | 交付後自動開啟：多軌時間線、屬性面板、變速、換鏡頭、匯出（[詳情](#動效工作臺)） |
 | 剪映工程 | 可選：可編輯的剪映草稿，鏡頭分段、字幕和音軌都能改 |
-| 社交平臺釋出 | 可選，使用者要求時：通過 Upload-Post 把成片發到 TikTok / Instagram / YouTube / LinkedIn / X 等；先確認文案與平臺、dry-run 後再發（[說明](references/publish-upload-post.md)） |
+| 社交平臺釋出 | 可選，使用者要求時：通過 Upload-Post 把成片發到 TikTok / Instagram / YouTube / LinkedIn / X 等；先確認文案與平臺、dry-run 後再發（[說明](references/publish-upload-post.md)）；或通過 ViceVox 用自己的帳號發布（[說明](references/publish-vicevox.md)） |
 
 另外還附帶：可複用的 Remotion 元件（2.5D 頁面相機、字幕、閃切、數字滾動）、Freesound 音效搜尋下載工具和 5 首 BGM、
 頁面素材採集指令碼，以及整套製作方法（素材採集、風格定調、分鏡、聲音設計、節奏卡點、最終驗收），
@@ -207,6 +207,7 @@ video-shotcraft/
 │   ├── sfx-sourcing.md      # Freesound 搜尋、下載、分析與署名
 │   ├── jianying-export.md   # 剪映工程导出方法
 │   ├── publish-upload-post.md # 社交平台发布（可选，Upload-Post API）
+│   ├── publish-vicevox.md     # 社交平台发布（可选，ViceVox API）
 │   └── workbench.md         # 动效工作台：成片接入契约 + 可编辑性规则
 ├── demos/                   # 镜头卡的 Remotion 参考实现（同类别目录）
 ├── gallery/                 # 在线样片画廊的静态站点

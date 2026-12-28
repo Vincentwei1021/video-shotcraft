@@ -159,7 +159,7 @@ ln -s "$(pwd)" ~/.codex/skills/video-shotcraft    # Codex
 | Проект Remotion | Полный исходный код ролика: каждый план — React-компонент, который можете изменить вы или агент |
 | Motion Workbench | Открывается после сдачи: дорожки, панель свойств, изменение тайминга, замена планов, экспорт ([подробнее](#motion-workbench)) |
 | Черновик JianYing | По желанию: редактируемый проект JianYing (CapCut CN) с отдельными клипами для каждого плана, субтитрами и аудиодорожками |
-| Публикация в соцсетях | По запросу: публикация готового ролика через Upload-Post в TikTok, Instagram, YouTube, LinkedIn, X и других сервисах. Подтвердите подпись и платформы, затем выполните пробный запуск без публикации ([руководство](references/publish-upload-post.md)) |
+| Публикация в соцсетях | По запросу: публикация готового ролика через Upload-Post в TikTok, Instagram, YouTube, LinkedIn, X и других сервисах. Подтвердите подпись и платформы, затем выполните пробный запуск без публикации ([руководство](references/publish-upload-post.md)). Или публикация со своих аккаунтов через ViceVox ([руководство](references/publish-vicevox.md)) |
 
 Также в комплекте: переиспользуемые компоненты Remotion (2.5D-камера для страниц, субтитры, переходы-вспышки, прокрутка цифр), инструменты поиска и загрузки звуков Freesound и
 5 музыкальных треков, скрипты захвата страниц и сам производственный процесс (захват, визуальная концепция, раскадровка,
@@ -215,6 +215,7 @@ video-shotcraft/
 │   ├── sfx-sourcing.md      # Freesound search, download, analysis and credits
 │   ├── jianying-export.md   # JianYing (CapCut CN) project-export guide
 │   ├── publish-upload-post.md # Optional social publishing (Upload-Post API)
+│   ├── publish-vicevox.md     # Optional social publishing (ViceVox API)
 │   └── workbench.md         # Motion workbench: manifest contract + editability rules
 ├── demos/                   # Remotion reference implementations (same categories)
 ├── gallery/                 # Static motion-preview Gallery

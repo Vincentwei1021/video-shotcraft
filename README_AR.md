@@ -158,7 +158,7 @@ ln -s "$(pwd)" ~/.codex/skills/video-shotcraft    # Codex
 | مشروع Remotion | المصدر الكامل لفيلمك: كل لقطة هي مكون React يمكنك أنت أو الوكيل تغييره |
 | Motion Workbench | تفتح بعد التسليم: المسارات، لوحة الخصائص (inspector)، إعادة التوقيت، تبديل اللقطات، التصدير ([التفاصيل](#motion-workbench)) |
 | مسودة JianYing | اختياري: مشروع JianYing (CapCut CN) قابل للتعديل مع مقاطع لكل لقطة، ترجمة ومسارات صوتية |
-| النشر الاجتماعي | اختياري، عند الطلب: انشر الفيلم النهائي عبر Upload-Post إلى TikTok و Instagram و YouTube و LinkedIn و X والمزيد. أكد الترجمة والمنصات، ثم نفّذ تشغيلاً تجريبياً (dry-run) قبل النشر ([دليل](references/publish-upload-post.md)) |
+| النشر الاجتماعي | اختياري، عند الطلب: انشر الفيلم النهائي عبر Upload-Post إلى TikTok و Instagram و YouTube و LinkedIn و X والمزيد. أكد الترجمة والمنصات، ثم نفّذ تشغيلاً تجريبياً (dry-run) قبل النشر ([دليل](references/publish-upload-post.md)). أو انشر من حساباتك عبر ViceVox ([دليل](references/publish-vicevox.md)) |
 
 ضمن الحزمة أيضاً: مكونات Remotion قابلة لإعادة الاستخدام (كاميرا صفحة 2.5D، ترجمات، قطعات فلاش، عدّادات أرقام متدحرجة)، أدوات بحث وتنزيل المؤثرات الصوتية (SFX) من Freesound،
 5 مسارات BGM، سكربتات التقاط الصفحات، وطريقة الإنتاج نفسها (التقاط، التوجيه المرئي، رسم القصة المصورة،
@@ -211,6 +211,7 @@ video-shotcraft/
 │   ├── sfx-sourcing.md      # Freesound search, download, analysis and credits
 │   ├── jianying-export.md   # JianYing (CapCut CN) project-export guide
 │   ├── publish-upload-post.md # Optional social publishing (Upload-Post API)
+│   ├── publish-vicevox.md     # Optional social publishing (ViceVox API)
 │   └── workbench.md         # Motion workbench: manifest contract + editability rules
 ├── demos/                   # Remotion reference implementations (same categories)
 ├── gallery/                 # Static motion-preview Gallery

@@ -161,7 +161,7 @@ drag in any of the 150 library shots, then export with Remotion. Preview and ren
 | Remotion project | The full source of your film: every shot is a React component you or the agent can change |
 | Motion Workbench | Opens after delivery: tracks, inspector, retime, swap shots, export ([details](#motion-workbench)) |
 | JianYing draft | Optional: an editable JianYing (CapCut CN) project with per-shot clips, captions and audio tracks |
-| Social publishing | Optional, when you ask: publish the finished film via Upload-Post to TikTok, Instagram, YouTube, LinkedIn, X and more. Confirm caption and platforms, then dry-run before posting ([guide](references/publish-upload-post.md)) |
+| Social publishing | Optional, when you ask: publish the finished film via Upload-Post to TikTok, Instagram, YouTube, LinkedIn, X and more. Confirm caption and platforms, then dry-run before posting ([guide](references/publish-upload-post.md)). Or post from your own accounts via ViceVox ([guide](references/publish-vicevox.md)) |
 
 Also in the box: reusable Remotion components (2.5D page camera, captions, flash cuts, digit rolls), Freesound SFX search/download tools and
 5 BGM tracks, page-capture scripts, and the production method itself (capture, visual direction, storyboarding,
@@ -217,6 +217,7 @@ video-shotcraft/
 │   ├── sfx-sourcing.md      # Freesound search, download, analysis and credits
 │   ├── jianying-export.md   # JianYing (CapCut CN) project-export guide
 │   ├── publish-upload-post.md # Optional social publishing (Upload-Post API)
+│   ├── publish-vicevox.md     # Optional social publishing (ViceVox API)
 │   └── workbench.md         # Motion workbench: manifest contract + editability rules
 ├── demos/                   # Remotion reference implementations (same categories)
 ├── gallery/                 # Static motion-preview Gallery

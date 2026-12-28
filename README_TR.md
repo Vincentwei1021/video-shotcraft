@@ -148,7 +148,7 @@ Teslimattan sonra skill tarayıcınızda CapCut tarzı bir düzenleyici açar (`
 | Remotion projesi | Filminizin tam kaynak kodu: her çekim sizin veya ajanın değiştirebileceği bir React bileşenidir |
 | Motion Workbench | Teslimattan sonra açılır: kanallar, denetçi, yeniden zamanlama, çekim değiştirme, dışa aktarma ([ayrıntılar](#motion-workbench)) |
 | JianYing taslağı | İsteğe bağlı: çekim bazlı klipler, altyazılar ve ses kanallarıyla düzenlenebilir JianYing (CapCut CN) projesi |
-| Sosyal medya yayını | İsteğe bağlı, istediğinizde: bitmiş filmi Upload-Post üzerinden TikTok, Instagram, YouTube, LinkedIn, X ve daha fazlasında yayınlayın. Açıklamayı ve platformları onaylayın, paylaşmadan önce dry-run yapın ([kılavuz](references/publish-upload-post.md)) |
+| Sosyal medya yayını | İsteğe bağlı, istediğinizde: bitmiş filmi Upload-Post üzerinden TikTok, Instagram, YouTube, LinkedIn, X ve daha fazlasında yayınlayın. Açıklamayı ve platformları onaylayın, paylaşmadan önce dry-run yapın ([kılavuz](references/publish-upload-post.md)). Ya da ViceVox ile kendi hesaplarınızdan paylaşın ([kılavuz](references/publish-vicevox.md)) |
 
 Ayrıca pakette: yeniden kullanılabilir Remotion bileşenleri (2.5B sayfa kamerası, altyazılar, flaş kesmeleri, sayaç animasyonları), Freesound SFX arama/indirme araçları, 5 BGM parçası, sayfa yakalama betikleri ve [references/](references/pipeline.md) altında eksiksiz yapım yöntemi bulunur.
 
@@ -197,6 +197,7 @@ video-shotcraft/
 │   ├── sfx-sourcing.md      # Freesound arama, indirme, analiz ve atıflar
 │   ├── jianying-export.md   # JianYing (CapCut CN) proje dışa aktarım kılavuzu
 │   ├── publish-upload-post.md # İsteğe bağlı sosyal medya yayını (Upload-Post API)
+│   ├── publish-vicevox.md     # İsteğe bağlı sosyal medya yayını (ViceVox API)
 │   └── workbench.md         # Motion workbench: manifest sözleşmesi ve düzenlenebilirlik kuralları
 ├── demos/                   # Remotion referans uygulamaları (aynı kategoriler)
 ├── gallery/                 # Statik hareket önizleme Galerisi
