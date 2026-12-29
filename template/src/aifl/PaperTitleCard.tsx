@@ -14,13 +14,16 @@ export const TITLE_CARD_DEFAULTS = {
   paper: '#f9f6f1',  // oklch(97.5% 0.008 82)
 };
 
+/** One word of the statement; `runs` is set when only part of it is accented. */
+export type TitleWord = { text: string; accent?: boolean; runs?: { text: string; accent?: boolean }[] };
+
 /**
  * Paper title card: warm paper field, serif statement letterpressed word by
  * word, amber italic accent word, amber underline growing beneath.
  */
 export const PaperTitleCard: React.FC<{
   duration: number;
-  words: { text: string; accent?: boolean }[];
+  words: TitleWord[];
   sub?: string;
   subDigits?: string;
   fontSize?: number;
@@ -50,6 +53,8 @@ export const PaperTitleCard: React.FC<{
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+
+  const accentStyle = { fontStyle: paperStyle ? 'italic' : 'normal', color: accent };
 
   return (
     <AbsoluteFill
@@ -84,11 +89,12 @@ export const PaperTitleCard: React.FC<{
                   transform: `scale(${1.28 - 0.28 * t})`,
                   filter: `blur(${(1 - t) * 7}px)`,
                   display: 'inline-block',
-                  fontStyle: paperStyle && w.accent ? 'italic' : 'normal',
-                  color: w.accent ? accent : undefined,
+                  ...(w.accent ? accentStyle : {}),
                 }}
               >
-                {w.text}
+                {w.runs
+                  ? w.runs.map((r, j) => <span key={j} style={r.accent ? accentStyle : undefined}>{r.text}</span>)
+                  : w.text}
               </span>
             );
           })}

@@ -5,7 +5,7 @@ import { SceneFlyIn } from './live/SceneFlyIn';
 import { SceneDetail } from './live/SceneDetail';
 import { ScenePapers } from './live/ScenePapers';
 import { SceneWbr } from './live/SceneWbr';
-import { PaperTitleCard } from './PaperTitleCard';
+import { PaperTitleCard, type TitleWord } from './PaperTitleCard';
 import { SceneOutroLive } from './live/SceneOutroLive';
 import { FlashCut } from './FlashCut';
 import { Caption } from './Caption';
@@ -27,8 +27,9 @@ export const AIFL_SHOTS = {
 
 export const AIFL_TOTAL = 1085;
 
-// title-card copy: space-separated words, `*word*` = amber italic accent. Single
-// source for the render below and for the workbench manifest (workbench.ts).
+// title-card copy: space-separated words, `*word*` = amber italic accent. The accent
+// may span several words or touch its neighbours (`*Radar*,` / `全队研究，*一处*尽览`).
+// Single source for the render below and for the workbench manifest (workbench.ts).
 export const TITLE_CARDS = {
   card1: { text: 'All your team’s research, *one* place to go.' },
   card2: { text: 'Paper *Radar,* tailored for your morning reading.', sub: 'of 31 fetched today', subDigits: '5' },
@@ -36,14 +37,18 @@ export const TITLE_CARDS = {
   card3: { text: 'The whole team, on the *same* page.' },
 } as const;
 
-export const parseWords = (text: string): { text: string; accent?: boolean }[] =>
-  text
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => {
-      const m = w.match(/^\*(.+)\*$/);
-      return m ? { text: m[1], accent: true } : { text: w };
-    });
+export const parseWords = (text: string): TitleWord[] => {
+  const words: NonNullable<TitleWord['runs']>[] = [[]];
+  // the capture group makes split() alternate plain / accented copy; `2*2` stays literal
+  text.split(/\*(?!\s|(?<=\d\*)\d)([^*]+)(?<!\s)\*/).forEach((part, p) =>
+    part.split(/\s+/).forEach((run, r) => {
+      if (r > 0) words.push([]); // whitespace starts a new word
+      if (run) words[words.length - 1].push(p % 2 ? { text: run, accent: true } : { text: run });
+    }));
+  return words
+    .filter((runs) => runs.length)
+    .map((runs) => (runs.length === 1 ? runs[0] : { text: runs.map((r) => r.text).join(''), runs }));
+};
 
 // warm flash cuts straddle these hard cuts (from = cut − 5, 10f long)
 export const FLASH_CUTS = [AIFL_SHOTS.table.from, AIFL_SHOTS.macro.from, AIFL_SHOTS.chart.from, AIFL_SHOTS.wbr.from];
