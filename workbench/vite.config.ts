@@ -50,10 +50,12 @@ const renderExportPlugin = (): Plugin => {
 
         // POST /api/export —— 提交渲染
         if (req.method === "POST" && (sub === "/" || sub === "")) {
-          if ([...jobs.values()].some((j) => j.status === "running")) {
+          const rejectIfRunning = () => {
+            if (![...jobs.values()].some((j) => j.status === "running")) return false;
             send(409, { error: { code: "alreadyRunning" } satisfies ExportError });
-            return;
-          }
+            return true;
+          };
+          if (rejectIfRunning()) return;
           let raw = "";
           req.on("data", (c) => (raw += c));
           req.on("end", () => {
@@ -65,6 +67,8 @@ const renderExportPlugin = (): Plugin => {
               send(400, { error: { code: "invalidProject" } satisfies ExportError });
               return;
             }
+            // Another upload may have started rendering while this body was arriving.
+            if (rejectIfRunning()) return;
             const id = Date.now().toString(36);
             const outDir = path.join(root, "exports");
             mkdirSync(outDir, { recursive: true });
