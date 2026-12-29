@@ -260,11 +260,13 @@ def analyze(path):
     loudest = max(energies)
     active = [i for i, e in enumerate(energies) if e >= loudest * 0.01]
     duration = samples / (rate * channels)
+    peak_start = energies.index(loudest) * window
+    peak_end = min(duration, peak_start + window)
     return {"codec": stream["codec_name"], "sample_rate": int(stream["sample_rate"]), "channels": channels,
             "duration_seconds": round(duration, 6), "sample_peak_dbfs": round(20 * math.log10(peak), 3),
             "rms_dbfs": round(20 * math.log10(math.sqrt(squares / samples)), 3),
             "energy_window_seconds": window,
-            "energy_peak_seconds": round(min(duration, (energies.index(loudest) + 0.5) * window), 6),
+            "energy_peak_seconds": round((peak_start + peak_end) / 2, 6),
             "active_start_seconds": round(active[0] * window, 6),
             "active_end_seconds": round(min(duration, (active[-1] + 1) * window), 6),
             "activity_threshold_db_below_peak_rms": -40}

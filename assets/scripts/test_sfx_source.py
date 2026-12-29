@@ -135,6 +135,17 @@ class SourceTests(unittest.TestCase):
             self.assertTrue(lock.exists())
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires ffmpeg/ffprobe")
+    def test_peak_time_centers_the_last_partial_window(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tail.wav"
+            with wave.open(str(path), "wb") as audio:
+                audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+                audio.writeframes(struct.pack("<h", 0) * 480 + struct.pack("<h", 16000) * 192)
+            result = sfx.analyze(path)
+            self.assertAlmostEqual(result["duration_seconds"], 0.014)
+            self.assertAlmostEqual(result["energy_peak_seconds"], 0.012)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires ffmpeg/ffprobe")
     def test_measure_delayed_stereo_burst_without_downmix_cancellation(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "burst.wav"
