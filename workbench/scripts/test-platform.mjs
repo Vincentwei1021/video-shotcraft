@@ -246,7 +246,7 @@ function exportHarness(t) {
   const props = () => fs.existsSync(path.join(dir, "exports"))
     ? fs.readdirSync(path.join(dir, "exports")).filter(name => name.startsWith(".props-"))
     : [];
-  return { dir, children, request, props };
+  return { dir, children, request, props, middleware };
 }
 
 test("failed asset copy ends the export response, cleans props and permits a retry", t => {
@@ -303,6 +303,27 @@ test("a running render rejects another export without launching it", t => {
   assert.deepEqual(conflict.body, { error: { code: "alreadyRunning" } });
   assert.equal(children.length, 1);
   assert.equal(request("GET", `/${started.body.id}`).body.status, "running");
+});
+
+test("overlapping export uploads cannot start two renders", t => {
+  const { middleware, request, children, props } = exportHarness(t);
+  const { PassThrough } = require("node:stream");
+  const slow = Object.assign(new PassThrough(), { method: "POST", url: "/" });
+  const response = { setHeader() {}, end(body) { this.body = JSON.parse(body); } };
+  middleware(slow, response);
+  slow.write('{"project":');
+
+  const started = request();
+  assert.equal(started.statusCode, 200);
+  slow.write('{"name":"Other"}}');
+  slow.emit("end");
+
+  assert.equal(response.statusCode, 409);
+  assert.deepEqual(response.body, { error: { code: "alreadyRunning" } });
+  assert.equal(children.length, 1);
+  assert.equal(props().length, 1);
+  children[0].emit("close", 0);
+  assert.equal(request().statusCode, 200);
 });
 
 test("spawn error survives close, cleans props and permits a retry", t => {
