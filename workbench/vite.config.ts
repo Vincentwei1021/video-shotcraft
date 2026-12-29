@@ -55,6 +55,7 @@ const renderExportPlugin = (): Plugin => {
             return;
           }
           let raw = "";
+          req.setEncoding("utf8"); // 跨数据块解码，避免项目名称和字幕中的多字节字符被截断。
           req.on("data", (c) => (raw += c));
           req.on("end", () => {
             let project: { name?: string };
