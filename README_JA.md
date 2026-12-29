@@ -60,6 +60,27 @@ Claude Code や Codex に「プロダクトのプロモーション動画を作�
 <table>
 <tr>
 <td align="center" valign="middle" width="25%">
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ja"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/sponsors/hiapi-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/sponsors/hiapi-logo-light.svg">
+    <img src="./assets/readme/sponsors/hiapi-logo-light.svg" width="180" alt="HiAPI ロゴ">
+  </picture></a><br>
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ja"><b>HiAPI</b></a>
+</td>
+<td>
+  <p><b>HiAPI｜プロモ動画の素材をまとめて調達：画像・Bロール・ナレーション・音楽・効果音を 1 つの API キーで</b></p>
+  <p>ショットとモーションは video-shotcraft、足りない素材は HiAPI におまかせ。<b>ホスト型 MCP</b>（<code>https://mcp.hiapi.sh/mcp</code>）を Claude Code や Codex に接続すれば、制作しながらそのまま素材を生成できます。画像・動画・音声サービスに個別登録する必要はありません。</p>
+  <p>🖼️ <b>画像・背景</b>：Seedream 5.5（&#36;0.0156/枚〜）、Nano Banana 3（&#36;0.0286/枚〜）、GPT Image 2.6<br>
+  🎬 <b>Bロール</b>：Seedance 2.0-mini（&#36;0.0177/秒〜）、Kling 4.5（&#36;0.0631/秒〜）、Veo 3.1<br>
+  🎙️ <b>ナレーション・効果音</b>：ElevenLabs（効果音 &#36;0.0029/秒）<br>
+  🎵 <b>音楽</b>：MiniMax Music 3（1 分あたり約 &#36;0.16）</p>
+  <p>150 以上のモデルを共通の残高で利用可能。従量課金で月額料金はなく、<b>失敗したタスクの料金は自動で返金</b>されます。</p>
+  <p>🎁 <b>video-shotcraft ユーザー限定</b>：<a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ja">専用リンク</a>から登録すると <b>200 クレジット</b>を進呈。初回チャージは通常の最大 12% ボーナスに加えて、<b>さらに 5% 増量</b>（追加分は最大 &#36;5）。</p>
+  <p><a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ja">HiAPI を試す →</a></p>
+</td>
+</tr>
+<tr>
+<td align="center" valign="middle" width="25%">
   <a href="https://aws.amazon.com/"><img src="./assets/readme/sponsors/aws.svg" width="200" alt="AWS ロゴ"></a><br>
   <a href="https://aws.amazon.com/"><b>AWS</b></a>
 </td>

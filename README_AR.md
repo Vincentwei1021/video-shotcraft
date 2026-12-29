@@ -60,6 +60,27 @@
 <table>
 <tr>
 <td align="center" valign="middle" width="25%">
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ar"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/sponsors/hiapi-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/sponsors/hiapi-logo-light.svg">
+    <img src="./assets/readme/sponsors/hiapi-logo-light.svg" width="180" alt="شعار HiAPI">
+  </picture></a><br>
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ar"><b>HiAPI</b></a>
+</td>
+<td>
+  <p><b>HiAPI | صور ولقطات إضافية وتعليق صوتي وموسيقى ومؤثرات صوتية للفيديو الترويجي بمفتاح API واحد</b></p>
+  <p>يتولى video-shotcraft اللقطات والتحريك، ويوفر HiAPI المواد الناقصة. اربط <b>خادم MCP المستضاف</b> (<code>https://mcp.hiapi.sh/mcp</code>) مع Claude Code أو Codex وأنشئ المواد أثناء العمل، دون حسابات منفصلة لأدوات الصور والفيديو والصوت.</p>
+  <p>🖼️ <b>الصور والخلفيات</b>: Seedream 5.5 (من &#36;0.0156/صورة)، Nano Banana 3 (من &#36;0.0286/صورة)، GPT Image 2.6<br>
+  🎬 <b>اللقطات الإضافية</b>: Seedance 2.0-mini (من &#36;0.0177/ثانية)، Kling 4.5 (من &#36;0.0631/ثانية)، Veo 3.1<br>
+  🎙️ <b>التعليق الصوتي والمؤثرات</b>: ElevenLabs (المؤثرات الصوتية &#36;0.0029/ثانية)<br>
+  🎵 <b>الموسيقى</b>: MiniMax Music 3 (نحو &#36;0.16 للدقيقة)</p>
+  <p>أكثر من 150 نموذجًا برصيد واحد. الدفع حسب الاستخدام دون رسوم شهرية، و<b>تُعاد تكلفة المهام الفاشلة تلقائيًا</b>.</p>
+  <p>🎁 <b>حصريًا لمستخدمي video-shotcraft</b>: سجّل عبر <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ar">هذا الرابط</a> لتحصل على <b>200 نقطة رصيد مجانية</b>، و<b>5% إضافية على أول شحن للرصيد</b> (الجزء الإضافي حتى &#36;5) فوق المكافأة المعتادة التي تصل إلى 12%.</p>
+  <p><a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ar">جرّب HiAPI ←</a></p>
+</td>
+</tr>
+<tr>
+<td align="center" valign="middle" width="25%">
   <a href="https://aws.amazon.com/"><img src="./assets/readme/sponsors/aws.svg" width="200" alt="AWS logo"></a><br>
   <a href="https://aws.amazon.com/"><b>AWS</b></a>
 </td>

@@ -55,6 +55,27 @@ Bu bir yapay zeka video üreticisi değildir. Her kare, kendi ekran görüntüle
 <table>
 <tr>
 <td align="center" valign="middle" width="25%">
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_tr"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/sponsors/hiapi-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/sponsors/hiapi-logo-light.svg">
+    <img src="./assets/readme/sponsors/hiapi-logo-light.svg" width="180" alt="HiAPI logosu">
+  </picture></a><br>
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_tr"><b>HiAPI</b></a>
+</td>
+<td>
+  <p><b>HiAPI | Tanıtım videonuz için görsel, B-roll, seslendirme, müzik ve ses efektleri tek API anahtarında</b></p>
+  <p>Çekimler ve animasyonlar video-shotcraft'ta, eksik kalan içerikler HiAPI'de. <b>Bulut tabanlı MCP</b>'yi (<code>https://mcp.hiapi.sh/mcp</code>) Claude Code veya Codex'e bağlayın, çalışırken içerik üretin. Görsel, video ve ses araçları için ayrı ayrı hesap açmanız gerekmez.</p>
+  <p>🖼️ <b>Görseller ve arka planlar</b>: Seedream 5.5 (en düşük &#36;0.0156/görsel), Nano Banana 3 (en düşük &#36;0.0286/görsel), GPT Image 2.6<br>
+  🎬 <b>B-roll</b>: Seedance 2.0-mini (en düşük &#36;0.0177/sn), Kling 4.5 (en düşük &#36;0.0631/sn), Veo 3.1<br>
+  🎙️ <b>Seslendirme ve ses efektleri</b>: ElevenLabs (ses efektleri &#36;0.0029/sn)<br>
+  🎵 <b>Müzik</b>: MiniMax Music 3 (dakikası yaklaşık &#36;0.16)</p>
+  <p>150'den fazla model tek bakiyede. Kullandıkça ödersiniz, aylık ücret yoktur, <b>başarısız görevlerin ücreti otomatik iade edilir</b>.</p>
+  <p>🎁 <b>video-shotcraft kullanıcılarına özel</b>: <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_tr">bu bağlantıyla</a> kaydolun, <b>200 ücretsiz kredi</b> kazanın. İlk bakiye yüklemenizde %12'ye varan standart bonusa <b>ek olarak %5</b> daha alın (ek kısım en fazla &#36;5).</p>
+  <p><a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_tr">HiAPI'yi deneyin →</a></p>
+</td>
+</tr>
+<tr>
+<td align="center" valign="middle" width="25%">
   <a href="https://aws.amazon.com/"><img src="./assets/readme/sponsors/aws.svg" width="200" alt="AWS logosu"></a><br>
   <a href="https://aws.amazon.com/"><b>AWS</b></a>
 </td>

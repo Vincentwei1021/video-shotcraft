@@ -61,6 +61,27 @@
 <table>
 <tr>
 <td align="center" valign="middle" width="25%">
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ru"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/sponsors/hiapi-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/sponsors/hiapi-logo-light.svg">
+    <img src="./assets/readme/sponsors/hiapi-logo-light.svg" width="180" alt="Логотип HiAPI">
+  </picture></a><br>
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ru"><b>HiAPI</b></a>
+</td>
+<td>
+  <p><b>HiAPI | Изображения, перебивки, озвучка, музыка и звуковые эффекты для промороликов: всё по одному API-ключу</b></p>
+  <p>Кадры и анимацию берёт на себя video-shotcraft, а недостающие материалы даёт HiAPI. Подключите <b>облачный MCP</b> (<code>https://mcp.hiapi.sh/mcp</code>) к Claude Code или Codex и создавайте материалы прямо в процессе работы, без отдельных аккаунтов в сервисах для изображений, видео и аудио.</p>
+  <p>🖼️ <b>Изображения и фоны</b>: Seedream 5.5 (от &#36;0.0156 за изображение), Nano Banana 3 (от &#36;0.0286 за изображение), GPT Image 2.6<br>
+  🎬 <b>Перебивки</b>: Seedance 2.0-mini (от &#36;0.0177/с), Kling 4.5 (от &#36;0.0631/с), Veo 3.1<br>
+  🎙️ <b>Озвучка и звуковые эффекты</b>: ElevenLabs (звуковые эффекты &#36;0.0029/с)<br>
+  🎵 <b>Музыка</b>: MiniMax Music 3 (около &#36;0.16 за минуту)</p>
+  <p>Более 150 моделей на одном балансе. Оплата по факту использования, без абонентской платы, <b>средства за неудачные задачи возвращаются автоматически</b>.</p>
+  <p>🎁 <b>Для пользователей video-shotcraft</b>: зарегистрируйтесь по <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ru">этой ссылке</a> и получите <b>200 бесплатных кредитов</b> и <b>дополнительно 5% к первому пополнению</b> (но не более &#36;5) сверх стандартного бонуса до 12%.</p>
+  <p><a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_ru">Попробовать HiAPI →</a></p>
+</td>
+</tr>
+<tr>
+<td align="center" valign="middle" width="25%">
   <a href="https://aws.amazon.com/"><img src="./assets/readme/sponsors/aws.svg" width="200" alt="Логотип AWS"></a><br>
   <a href="https://aws.amazon.com/"><b>AWS</b></a>
 </td>

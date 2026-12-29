@@ -63,6 +63,27 @@ sharp, on-brand and fully editable.
 <table>
 <tr>
 <td align="center" valign="middle" width="25%">
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_en"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/sponsors/hiapi-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/sponsors/hiapi-logo-light.svg">
+    <img src="./assets/readme/sponsors/hiapi-logo-light.svg" width="180" alt="HiAPI logo">
+  </picture></a><br>
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_en"><b>HiAPI</b></a>
+</td>
+<td>
+  <p><b>HiAPI | Images, B-roll, Voiceover, Music &amp; SFX for Your Promo, All on One API Key</b></p>
+  <p>video-shotcraft handles the shots and motion. HiAPI supplies whatever else your promo is missing. Connect HiAPI's <b>hosted MCP</b> (<code>https://mcp.hiapi.sh/mcp</code>) to Claude Code or Codex and generate assets as you go, with no separate accounts for image, video and audio tools.</p>
+  <p>🖼️ <b>Images &amp; backgrounds</b>: Seedream 5.5 (from &#36;0.0156/img), Nano Banana 3 (from &#36;0.0286/img), GPT Image 2.6<br>
+  🎬 <b>B-roll</b>: Seedance 2.0-mini (from &#36;0.0177/s), Kling 4.5 (from &#36;0.0631/s), Veo 3.1<br>
+  🎙️ <b>Voiceover &amp; SFX</b>: ElevenLabs (sound effects &#36;0.0029/s)<br>
+  🎵 <b>Music</b>: MiniMax Music 3 (about &#36;0.16 per minute)</p>
+  <p>150+ models on one balance. Pay as you go, no monthly fee, and <b>failed tasks are refunded automatically</b>.</p>
+  <p>🎁 <b>video-shotcraft exclusive</b>: sign up via <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_en">this link</a> for <b>200 free credits</b>, plus an <b>extra 5% on your first top-up</b> (the extra part is capped at &#36;5), on top of HiAPI's standard bonus of up to 12%.</p>
+  <p><a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_en">Try HiAPI →</a></p>
+</td>
+</tr>
+<tr>
+<td align="center" valign="middle" width="25%">
   <a href="https://aws.amazon.com/"><img src="./assets/readme/sponsors/aws.svg" width="200" alt="AWS logo"></a><br>
   <a href="https://aws.amazon.com/"><b>AWS</b></a>
 </td>
