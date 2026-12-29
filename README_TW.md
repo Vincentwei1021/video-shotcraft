@@ -57,6 +57,27 @@
 <table>
 <tr>
 <td align="center" valign="middle" width="25%">
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_tw"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/sponsors/hiapi-logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/sponsors/hiapi-logo-light.svg">
+    <img src="./assets/readme/sponsors/hiapi-logo-light.svg" width="180" alt="HiAPI 標誌">
+  </picture></a><br>
+  <a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_tw"><b>HiAPI</b></a>
+</td>
+<td>
+  <p><b>HiAPI｜產品宣傳片素材一站配齊：一個 Key 搞定配圖、空鏡、旁白、配樂和音效</b></p>
+  <p>鏡頭和動效交給 video-shotcraft，缺的素材交給 HiAPI！在 Claude Code 或 Codex 裡接上<b>託管 MCP</b>（<code>https://mcp.hiapi.sh/mcp</code>），邊製作邊生成，不用再分頭註冊圖片、影片和音訊平台：</p>
+  <p>🖼️ <b>配圖和背景</b>：Seedream 5.5（低至 &#36;0.0156/張）、Nano Banana 3（低至 &#36;0.0286/張）、GPT Image 2.6<br>
+  🎬 <b>空鏡</b>：Seedance 2.0-mini（低至 &#36;0.0177/秒）、Kling 4.5（低至 &#36;0.0631/秒）、Veo 3.1<br>
+  🎙️ <b>旁白和音效</b>：ElevenLabs（音效 &#36;0.0029/秒）<br>
+  🎵 <b>配樂</b>：MiniMax Music 3（一分鐘約 &#36;0.16）</p>
+  <p>150+ 模型共用同一筆餘額，按量付費、沒有月費，<b>任務失敗自動退還額度</b>。</p>
+  <p>🎁 <b>video-shotcraft 用戶專享</b>：透過<a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_tw">專屬連結</a>註冊即贈 <b>200 免費點數</b>，首次儲值在官網最高 12% 加贈基礎上<b>再多送 5%</b>（多送部分最高 &#36;5）！</p>
+  <p><a href="https://hiapi.ai/invite/shotcraft?utm_source=github&amp;utm_medium=sponsor&amp;utm_campaign=video-shotcraft&amp;utm_content=readme_tw">試用 HiAPI →</a></p>
+</td>
+</tr>
+<tr>
+<td align="center" valign="middle" width="25%">
   <a href="https://aws.amazon.com/"><img src="./assets/readme/sponsors/aws.svg" width="200" alt="AWS 標誌"></a><br>
   <a href="https://aws.amazon.com/"><b>AWS</b></a>
 </td>
