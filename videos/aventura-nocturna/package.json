@@ -1,0 +1,20 @@
+{
+  "name": "aventura-nocturna",
+  "private": true,
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.ts Nocturna out/aventura-nocturna-raw.mp4 && ffmpeg -y -i out/aventura-nocturna-raw.mp4 -map 0:v:0 -map 0:a:0 -c:v copy -af \"atrim=duration=14.93,asetpts=PTS-STARTPTS\" -c:a aac -b:a 192k -t 15 -movflags +faststart out/aventura-nocturna.mp4",
+    "still": "remotion still src/index.ts Nocturna"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.484",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.484"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "typescript": "6.0.3"
+  }
+}
