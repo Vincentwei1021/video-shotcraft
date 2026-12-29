@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Find Freesound SFX and freeze licensed MP3 previews in a video project.
 
-Python standard library; get/analyze also require ffmpeg and ffprobe.
+Python standard library; get/analyze also require a full ffmpeg and ffprobe build
+(analysis decodes audio through the pcm_f32le encoder, which stripped builds omit).
 No API key, global cache, login, or proxy configuration changes.
 """
 
@@ -215,9 +216,33 @@ def detail(sid):
     return row
 
 
+# Analysis decodes audio to raw PCM through this encoder; stripped ffmpeg builds
+# (minimal/bundled ones) often omit it, which otherwise fails mid-pipe with an
+# opaque "Unknown encoder" error after downloads already succeeded.
+_REQUIRED_AUDIO_ENCODERS = ("pcm_f32le",)
+_encoder_cache = None
+
+
+def _installed_encoders():
+    global _encoder_cache
+    if _encoder_cache is None:
+        proc = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-encoders"],
+                              capture_output=True, text=True)
+        _encoder_cache = {parts[1] for parts in (line.split() for line in proc.stdout.splitlines())
+                          if len(parts) >= 2}
+    return _encoder_cache
+
+
 def require_audio_tools():
     if not all(shutil.which(name) for name in ("ffmpeg", "ffprobe")):
         raise ValueError("get/analyze require ffmpeg and ffprobe on PATH")
+    missing = [enc for enc in _REQUIRED_AUDIO_ENCODERS if enc not in _installed_encoders()]
+    if missing:
+        raise ValueError(
+            "the ffmpeg on PATH is a stripped build missing encoder(s): " + ", ".join(missing)
+            + ". Analysis decodes audio to raw PCM through it. Put a full build's bin/ first on PATH "
+            "(e.g. gyan.dev 'release essentials' or BtbN 'win64-gpl'); check with: ffmpeg -hide_banner -encoders"
+        )
 
 
 def analyze(path):
