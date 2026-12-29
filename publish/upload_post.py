@@ -52,6 +52,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 
 API_BASE = "https://api.upload-post.com"
@@ -339,7 +340,13 @@ def parse_schedule(value: str, tz: str | None) -> str:
     raw = value.strip()
     dt = datetime.fromisoformat(raw[:-1] + "+00:00" if raw.endswith("Z") else raw)
     if tz:  # 带 --timezone 时保持本地时间，由 API 按该时区解释
-        return dt.replace(tzinfo=None).strftime("%Y-%m-%dT%H:%M:%S")
+        local = dt.replace(tzinfo=ZoneInfo(tz), microsecond=0)
+        instant = local.astimezone(timezone.utc)
+        if instant.astimezone(local.tzinfo) != local:
+            raise ValueError("nonexistent local time")
+        if instant <= datetime.now(timezone.utc):
+            raise ValueError("in the past")
+        return local.strftime("%Y-%m-%dT%H:%M:%S")
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     dt = dt.astimezone(timezone.utc)
@@ -375,7 +382,9 @@ def validate_args(args) -> str | None:
     if args.schedule:
         try:
             args.schedule = parse_schedule(args.schedule, args.timezone)
-        except ValueError:
+        except ZoneInfoNotFoundError:
+            return f"Unknown --timezone or missing IANA timezone data: {args.timezone}"
+        except (ValueError, OverflowError):
             return f"--schedule must be a future ISO8601 timestamp: {args.schedule}"
     if args.thumbnail and not Path(args.thumbnail).exists():
         return f"--thumbnail not found: {args.thumbnail}"

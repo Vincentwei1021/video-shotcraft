@@ -119,11 +119,25 @@ class UploadPostTest(unittest.TestCase):
         code, js, _ = run_cli(self.base + ["--platforms", "tiktok"], post=(401, {"message": "Invalid API key"}))
         self.assertEqual((code, js["errorType"]), (1, "auth"))
 
+    def test_local_schedule_preserves_wall_time(self):
+        self.assertEqual(up.parse_schedule("2099-01-01T09:00:00", "Asia/Shanghai"),
+                         "2099-01-01T09:00:00")
+        self.assertEqual(up.parse_schedule("2099-01-01T09:00:00+08:00", None),
+                         "2099-01-01T01:00:00Z")
+
+    def test_nonexistent_local_time_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "nonexistent"):
+            up.parse_schedule("2024-03-10T02:30:00", "America/New_York")
+
     def test_validation_happens_before_any_request(self):
         for extra, needle in (
             (["--platforms", "mastodon"], "Unsupported"),
             (["--platforms", "pinterest"], "pinterest-board"),
             (["--platforms", "x", "--schedule", "2020-01-01T00:00:00Z"], "future"),
+            (["--platforms", "x", "--schedule", "2020-01-01T09:00:00",
+              "--timezone", "Asia/Shanghai"], "future"),
+            (["--platforms", "x", "--schedule", "2099-01-01T09:00:00",
+              "--timezone", "Invalid/Zone"], "timezone"),
         ):
             code, js, req = run_cli(self.base + extra)
             self.assertEqual(code, 1)
