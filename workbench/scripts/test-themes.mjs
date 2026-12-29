@@ -129,6 +129,26 @@ test('preset switches preserve weekly copy and share compact caption defaults',(
  }
 });
 
+test('title-card accents work without surrounding spaces, in both title cards',()=>{
+ const {parseWords}=require('../../template/src/aifl/Main.tsx');
+ const native=require('../src/cards/inkpress/title-card.tsx').parseWords;
+ const plain=text=>({text}), accent=text=>({text,accent:true});
+ const mixed=(...runs)=>({text:runs.map(r=>r.text).join(''),runs});
+ for(const [text,expected] of [
+  ['Paper *Radar*, tailored',[plain('Paper'),mixed(accent('Radar'),plain(',')),plain('tailored')]],
+  ['In *one place*.',[plain('In'),accent('one'),mixed(accent('place'),plain('.'))]],
+  ['全队研究，*一处*尽览',[mixed(plain('全队研究，'),accent('一处'),plain('尽览'))]],
+  ['The *same* page.',[plain('The'),accent('same'),plain('page.')]],
+  ['Paper *Radar,* tailored',[plain('Paper'),accent('Radar,'),plain('tailored')]],
+  ['A 2*2 grid, 3*3 cards',['A','2*2','grid,','3*3','cards'].map(plain)],
+  ['5* rated * by *nix users',['5*','rated','*','by','*nix','users'].map(plain)],
+  ['  ',[]],
+ ]){
+  assert.deepEqual(parseWords(text),expected);
+  assert.deepEqual(native(text),expected);
+ }
+});
+
 test('live palette updates preserve selection and use the gesture checkpoint for undo/redo',()=>{
  const project={themeId:'dark',tracks:[{id:'track',clips:[{id:'clip',cardId:'title',props:{text:'Keep me'}}]}]};
  const mod={exports:{}};

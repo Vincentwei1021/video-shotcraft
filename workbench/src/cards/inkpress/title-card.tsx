@@ -10,15 +10,27 @@ import { DigitRoll } from "./digit-roll";
 const SERIF = 'ui-serif, Georgia, "Times New Roman", serif';
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
-/** 文案 DSL：空格分词，`*词*` 为琥珀斜体强调词 */
-export const parseWords = (text: string) =>
-  text
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => {
-      const m = w.match(/^\*(.+)\*$/);
-      return m ? { text: m[1], accent: true } : { text: w, accent: false };
-    });
+interface Word {
+  text: string;
+  accent?: boolean;
+  /** 词内只有一部分被强调时的分段 */
+  runs?: { text: string; accent?: boolean }[];
+}
+
+/** 文案 DSL：空格分词，`*词*` 为琥珀斜体强调词；可跨多个词，也可紧贴标点或前后文字
+ *  （`*Radar*,` / `全队研究，*一处*尽览`）。与 template/src/aifl/Main.tsx 的 parseWords 同式 */
+export const parseWords = (text: string): Word[] => {
+  const words: NonNullable<Word["runs"]>[] = [[]];
+  // 捕获组让 split() 交替给出普通 / 强调文案；`2*2` 这类乘号原样保留
+  text.split(/\*(?!\s|(?<=\d\*)\d)([^*]+)(?<!\s)\*/).forEach((part, p) =>
+    part.split(/\s+/).forEach((run, r) => {
+      if (r > 0) words.push([]); // 空白 = 新词
+      if (run) words[words.length - 1].push(p % 2 ? { text: run, accent: true } : { text: run });
+    }));
+  return words
+    .filter((runs) => runs.length)
+    .map((runs) => (runs.length === 1 ? runs[0] : { text: runs.map((r) => r.text).join(""), runs }));
+};
 
 interface Props {
   text?: string;
@@ -59,6 +71,8 @@ const TitleCard: React.FC<Props> = ({
     extrapolateRight: "clamp",
   });
 
+  const accentStyle = { fontStyle: "italic", color: accent };
+
   return (
     <AbsoluteFill
       style={{
@@ -92,11 +106,12 @@ const TitleCard: React.FC<Props> = ({
                   transform: `scale(${1.28 - 0.28 * t})`,
                   filter: `blur(${(1 - t) * 7}px)`,
                   display: "inline-block",
-                  fontStyle: w.accent ? "italic" : "normal",
-                  color: w.accent ? accent : undefined,
+                  ...(w.accent ? accentStyle : {}),
                 }}
               >
-                {w.text}
+                {w.runs
+                  ? w.runs.map((r, j) => <span key={j} style={r.accent ? accentStyle : undefined}>{r.text}</span>)
+                  : w.text}
               </span>
             );
           })}
