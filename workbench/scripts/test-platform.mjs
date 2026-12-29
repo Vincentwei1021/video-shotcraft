@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
+import { PassThrough } from "node:stream";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
@@ -233,12 +234,12 @@ function exportHarness(t) {
     middleware = handler;
   } } });
   const request = (method = "POST", url = "/", raw = JSON.stringify({ project: { name: "Retry export" } })) => {
-    const req = Object.assign(new EventEmitter(), { method, url });
+    const req = Object.assign(new PassThrough(), { method, url });
     const res = { ends: 0, headers: {}, setHeader(k, v) { this.headers[k] = v; },
       end(body) { this.ends++; this.body = JSON.parse(body); } };
     middleware(req, res);
     if (method === "POST") {
-      req.emit("data", raw);
+      for (const chunk of Array.isArray(raw) ? raw : [Buffer.from(raw)]) req.write(chunk);
       req.emit("end");
     }
     return res;
@@ -248,6 +249,19 @@ function exportHarness(t) {
     : [];
   return { dir, children, request, props };
 }
+
+test("export preserves UTF-8 project text split across request chunks", t => {
+  const { dir, request, props } = exportHarness(t);
+  const project = { name: "末班电车", captions: ["出发🚃", "到站"] };
+  const bytes = Buffer.from(JSON.stringify({ project }));
+  const a = bytes.indexOf("班") + 1;
+  const b = bytes.indexOf("🚃") + 2;
+  const response = request("POST", "/", [bytes.subarray(0, a), bytes.subarray(a, b), bytes.subarray(b)]);
+  assert.equal(response.statusCode, 200);
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, "exports", props()[0]), "utf8"));
+  assert.deepEqual(saved.project, project);
+  assert.ok(request("GET", `/${response.body.id}`).body.output.startsWith("exports/末班电车-"));
+});
 
 test("failed asset copy ends the export response, cleans props and permits a retry", t => {
   const { dir, children, request } = exportHarness(t);
