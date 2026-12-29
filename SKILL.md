@@ -229,6 +229,8 @@ node workbench/scripts/open.mjs <成片工程目录>   # 链接工程 → 起 de
 读 `references/publish-upload-post.md` 执行：先确认文案和平台清单，dry-run 通过后再发布。
 发布命令只跑一次；结果为 `unknown`、超时或报错时**绝不重跑**，只用 `--status <requestId>` 查询。
 这不是第 4 条推荐，用户没提就不要说。
+用户用 ViceVox（设置了 `VICEVOX_API_KEY` 或点名 ViceVox）时改读 `references/publish-vicevox.md`：
+同样先确认文案和账号清单，dry-run 通过后再发布。
 
 ## 何时读哪个文件
 
@@ -247,6 +249,7 @@ node workbench/scripts/open.mjs <成片工程目录>   # 链接工程 → 起 de
 | 成片交付后（打开动效工作台） | workbench.md（`node workbench/scripts/open.mjs <工程>`；工作台自身文档 `workbench/README.md`） |
 | 成片交付后（剪映工程导出） | jianying-export.md + `jianying-export/` 平台模块 |
 | 用户要求发布到社交平台 | publish-upload-post.md + `publish/upload_post.py` |
+| 用户要求用 ViceVox 发布 | publish-vicevox.md + `publish/vicevox.py` |
 
 ## 资产使用方式
 
@@ -292,6 +295,9 @@ node workbench/scripts/open.mjs <成片工程目录>   # 链接工程 → 起 de
   用户要求时把成片发到 TikTok / Instagram / YouTube / LinkedIn / X 等，流程见
   `references/publish-upload-post.md`；需 `UPLOAD_POST_API_KEY` +
   `UPLOAD_POST_USER`。离线单测 `python3 -m unittest publish/test_upload_post.py`。
+- `publish/vicevox.py` 用用户自己的社交账号发布（ViceVox API，纯标准库）：流程见
+  `references/publish-vicevox.md`；需 `VICEVOX_API_KEY`。离线单测
+  `python3 -m unittest publish/test_vicevox.py`。
 - `gallery/` 静态画廊：优先直接给用户在线版
   https://vincentwei1021.github.io/video-shotcraft/library.html ；
   本地跑则先 `gallery/fetch-media.sh` 拉样片（mp4 不在 git 里），再
